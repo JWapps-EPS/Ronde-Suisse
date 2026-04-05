@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPS Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+:root {
+  --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --text:#f0f2ff;--text2:#8b8fa8;--text3:#5a5e74;
+  --accent:#4f7fff;--accent2:#6e9fff;
+  --red:#ff4f6d;--orange:#ff8c42;--green:#3cdc8c;--dkgreen:#1faa6b;
+  --radius:12px;--rsm:8px;--shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;}
+
+/* NAV */
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 0.75rem;display:flex;align-items:center;gap:0.2rem;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
+.nav-brand{font-size:1rem;font-weight:800;color:var(--accent2);padding:0.65rem 0.4rem 0.65rem 0;white-space:nowrap;letter-spacing:-0.5px;margin-right:0.25rem;}
+.nav-brand span{color:var(--text2);font-weight:400;font-size:0.8rem;}
+.tab-btn{background:none;border:none;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:700;padding:0.55rem 0.65rem;cursor:pointer;border-radius:var(--rsm);transition:all 0.15s;white-space:nowrap;display:flex;align-items:center;gap:0.3rem;text-transform:uppercase;letter-spacing:0.3px;}
+.tab-btn:hover{background:var(--bg3);color:var(--text);}
+.tab-btn.active{background:var(--accent);color:#fff;}
+.tab-btn .icon{font-size:0.95rem;}
+.nav-sep{width:1px;height:28px;background:var(--border2);margin:0 0.3rem;flex-shrink:0;}
+
+/* MAIN */
+main{max-width:1100px;margin:0 auto;padding:1rem;}
+.page{display:none;}.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+.badge{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-size:0.72rem;padding:2px 8px;border-radius:20px;font-weight:600;}
+
+/* FORMS */
+label{font-size:0.8rem;color:var(--text2);font-weight:600;display:block;margin-bottom:0.3rem;text-transform:uppercase;letter-spacing:0.5px;}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:'Outfit',sans-serif;font-size:0.95rem;padding:0.6rem 0.8rem;transition:border-color 0.15s;-webkit-appearance:none;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);}
+textarea{resize:vertical;min-height:80px;}
+select option{background:var(--bg2);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+.field{margin-bottom:0.85rem;}
+
+/* BUTTONS */
+.btn{font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;padding:0.65rem 1.25rem;border-radius:var(--rsm);border:none;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:0.4rem;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{background:var(--accent2);}
+.btn-success{background:var(--green);color:#0f1117;}.btn-success:hover{filter:brightness(1.1);}
+.btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{filter:brightness(1.1);}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border);}.btn-ghost:hover{border-color:var(--border2);}
+.btn-sm{font-size:0.78rem;padding:0.4rem 0.75rem;}
+.btn-full{width:100%;justify-content:center;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--rsm);}
+table{width:100%;border-collapse:collapse;min-width:500px;}
+th{text-align:left;font-size:0.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:0.6rem 0.75rem;border-bottom:1px solid var(--border);font-size:0.88rem;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0.75rem;}
+@media(max-width:700px){.grid-2,.grid-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:420px){.grid-2,.grid-4{grid-template-columns:1fr;}}
+
+/* STAT */
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:1rem;text-align:center;}
+.stat-card .val{font-size:1.6rem;font-weight:800;color:var(--accent2);}
+.stat-card .lbl{font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+
+/* MISC */
+.poule-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.absent-tag{font-size:0.7rem;color:var(--orange);background:rgba(255,140,66,0.12);border:1px solid rgba(255,140,66,0.3);border-radius:4px;padding:1px 6px;}
+.section-note{font-size:0.8rem;color:var(--text2);margin-bottom:1rem;padding:0.6rem 0.9rem;background:var(--bg3);border-radius:var(--rsm);border-left:3px solid var(--accent);}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.5rem;}
+.page-header h1{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:0.5rem;}
+.progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:4px;}
+.progress-bar-fill{height:100%;border-radius:3px;}
+.emoji-legend{display:flex;gap:0.75rem;flex-wrap:wrap;font-size:0.82rem;color:var(--text2);margin-bottom:1rem;}
+.emoji-legend span{display:flex;align-items:center;gap:4px;}
+.session-toggle{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);overflow:hidden;}
+.session-toggle button{flex:1;padding:0.5rem 1rem;background:none;border:none;color:var(--text2);font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.15s;text-transform:uppercase;}
+.session-toggle button.active{background:var(--accent);color:#fff;}
+.sep{border:none;border-top:1px solid var(--border);margin:1.25rem 0;}
+.rank-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:800;flex-shrink:0;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);}
+.rank-circle.r1{background:rgba(255,215,0,0.15);border-color:#ffd700;color:#ffd700;}
+.rank-circle.r2{background:rgba(192,192,192,0.15);border-color:#c0c0c0;color:#c0c0c0;}
+.rank-circle.r3{background:rgba(205,127,50,0.15);border-color:#cd7f32;color:#cd7f32;}
+.prog-up{color:var(--green);}
+.prog-down{color:var(--red);}
+.prog-neutral{color:var(--text2);}
+.color-row{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;}
+.color-row label{margin:0;min-width:70px;}
+input[type=color]{width:40px;height:32px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;padding:2px;}
+
+/* KEYPAD */
+.kbtn{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:700;padding:0.9rem 0.5rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);cursor:pointer;transition:background 0.1s,transform 0.08s;user-select:none;-webkit-user-select:none;}
+.kbtn:active{background:var(--accent);color:#fff;transform:scale(0.94);}
+.kbtn-del{color:var(--orange);font-size:1.3rem;}
+.kbtn-del:active{background:rgba(255,140,66,0.2)!important;color:var(--orange)!important;}
+.kbtn-ok{font-size:1.1rem;background:var(--accent);color:#fff;border-color:var(--accent);}
+.kbtn-ok:active{filter:brightness(1.15);}
+.score-trigger{padding:0.4rem 0.1rem;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;text-align:center;background:var(--bg2);border-radius:8px;cursor:pointer;transition:border-color 0.15s,background 0.15s;user-select:none;-webkit-user-select:none;}
+.score-trigger:hover{background:var(--bg3);}
+.score-trigger.has-value{color:var(--accent2);}
+.score-trigger.empty{color:var(--text3);}
+
+/* CLASSEMENT — clickable student row */
+.eleve-row-clickable{cursor:pointer;transition:background 0.1s;}
+.eleve-row-clickable:hover td{background:rgba(79,127,255,0.08)!important;}
+.eleve-row-clickable:active td{background:rgba(79,127,255,0.18)!important;}
+
+/* PIN overlay */
+#pin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;align-items:center;justify-content:center;}
+#pin-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;width:min(340px,90vw);text-align:center;}
+#pin-display{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700;letter-spacing:8px;color:var(--accent2);margin:0.75rem 0 1rem;min-height:2.5rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:0.9rem;font-weight:600;padding:0.65rem 1.25rem;border-radius:50px;z-index:9999;transition:transform 0.3s ease;white-space:nowrap;box-shadow:var(--shadow);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* PROF internal menu */
+.prof-menu-btn{font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:700;padding:0.6rem 1.2rem;border-radius:var(--rsm);border:none;cursor:pointer;background:none;color:var(--text2);transition:all 0.15s;flex:1;text-align:center;}
+.prof-menu-btn:hover{background:var(--bg3);color:var(--text);}
+.prof-menu-btn.active{background:var(--accent);color:#fff;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">🏃 EPS <span>Manager</span></div>
+
+  <!-- Classe selector -->
+  <select id="classe-select" onchange="changerClasse(this.value)" style="width:auto;font-size:0.8rem;font-weight:700;padding:0.35rem 0.5rem;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);max-width:130px;"></select>
+  <button class="btn btn-ghost btn-sm" onclick="nouvelleClasse()" title="Nouvelle classe" style="padding:0.35rem 0.55rem;">＋</button>
+  <button class="btn btn-ghost btn-sm" onclick="renommerClasse()" title="Renommer" style="padding:0.35rem 0.55rem;">✏️</button>
+  <button class="btn btn-ghost btn-sm" onclick="supprimerClasse()" title="Supprimer" style="padding:0.35rem 0.55rem;color:var(--red);">🗑️</button>
+
+  <div class="nav-sep"></div>
+
+  <button class="tab-btn active" onclick="showPage('eleves')" id="tab-eleves"><span class="icon">👥</span>Élèves</button>
+  <button class="tab-btn" onclick="showPage('classement')" id="tab-classement"><span class="icon">🏆</span>Classement</button>
+  <button class="tab-btn" onclick="showPage('prof')" id="tab-prof"><span class="icon">🔒</span>Prof</button>
+</nav>
+
+<main>
+
+<!-- PAGE ÉLÈVES -->
+<div class="page active" id="page-eleves">
+  <div class="page-header">
+    <h1>👥 Élèves</h1>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">💾 Exporter</button>
+      <button class="btn btn-ghost btn-sm" onclick="importData()">📂 Importer</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Ajouter des élèves</div>
+      <div class="field">
+        <label>Groupe (optionnel)</label>
+        <input type="text" id="input-groupe" placeholder="ex: 6A, 6B, équipe rouge…">
+      </div>
+      <div class="field">
+        <label>Noms (un par ligne ou séparés par virgule)</label>
+        <textarea id="input-eleves" placeholder="Alice Martin&#10;Bob Dupont&#10;Chloé Bernard&#10;..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="ajouterEleves()">➕ Ajouter</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Absences <span class="badge" id="badge-session">Séance 1</span></div>
+      <div class="section-note">Marquez les absents — leurs résultats ne seront pas comptabilisés.</div>
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+        <div class="session-toggle">
+          <button class="active" id="sess-btn-1" onclick="setSession(1)">Séance 1</button>
+          <button id="sess-btn-2" onclick="setSession(2)">Séance 2</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="reinitAbsents()">Réinit.</button>
+      </div>
+      <div id="absent-list"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Liste des élèves <span class="badge" id="badge-count">0</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nom</th><th>Groupe / Sous-groupe</th><th>Poule</th><th>S1</th><th>S2</th><th>Statut</th><th></th></tr></thead>
+        <tbody id="eleves-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE PROF (protégée — Résultats + Poules + Barème) -->
+<div class="page" id="page-prof">
+  <div class="page-header">
+    <h1>🔒 Espace professeur</h1>
+    <button class="btn btn-ghost btn-sm" onclick="showPage('eleves')">← Quitter</button>
+  </div>
+
+  <!-- Menu interne -->
+  <div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem;flex-wrap:wrap;">
+    <button class="prof-menu-btn active" id="pmenu-resultats" onclick="showProfSection('resultats')">✏️ Résultats</button>
+    <button class="prof-menu-btn" id="pmenu-poules" onclick="showProfSection('poules')">🎽 Poules</button>
+    <button class="prof-menu-btn" id="pmenu-bareme" onclick="showProfSection('bareme')">⚙️ Barème</button>
+  </div>
+
+  <!-- SECTION RÉSULTATS -->
+  <div id="psec-resultats" class="prof-section">
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+      <div class="session-toggle">
+        <button class="active" id="res-sess-1" onclick="setSession(1)">Séance 1</button>
+        <button id="res-sess-2" onclick="setSession(2)">Séance 2</button>
+      </div>
+      <select id="filter-poule" onchange="renderResultsPage()" style="width:auto;">
+        <option value="">Toutes les poules</option>
+        <option value="0">Poule 1</option><option value="1">Poule 2</option>
+        <option value="2">Poule 3</option><option value="3">Poule 4</option>
+      </select>
+      <select id="filter-groupe-res" onchange="renderResultsPage()" style="width:auto;">
+        <option value="">Tous les groupes</option>
+      </select>
+      <button class="btn btn-success btn-sm" onclick="save();toast('Sauvegardé ✅');">💾 Sauvegarder</button>
+    </div>
+    <div class="section-note" style="margin-bottom:0.75rem;">Tapez sur un score pour le saisir. Point coloré = poule adverse.</div>
+    <div id="resultats-list"></div>
+  </div>
+
+  <!-- SECTION POULES -->
+  <div id="psec-poules" class="prof-section" style="display:none;">
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="repartirPoules()">🎲 Répartir automatiquement</button>
+    </div>
+    <div class="section-note">Répartition automatique équilibrée. Utilisez le champ "Sous-groupe" pour diviser une poule.</div>
+    <div class="card" style="margin-bottom:1rem;margin-top:0.75rem;">
+      <div class="card-title">Couleurs des maillots</div>
+      <div id="color-pickers"></div>
+    </div>
+    <div class="grid-2" id="poules-grid"></div>
+  </div>
+
+  <!-- SECTION BARÈME -->
+  <div id="psec-bareme" class="prof-section" style="display:none;">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Seuils</div>
+        <div class="section-note">Score &lt; rouge → 🔴 · rouge ≤ score &lt; orange → 🟠 · orange ≤ score &lt; vert → 🟢 · score ≥ vert → 💚</div>
+        <div class="field"><label>🔴 Seuil rouge (score &lt; X)</label><input type="number" id="seuil-rouge" min="0" step="0.5" oninput="sauvegarderBareme()"></div>
+        <div class="field"><label>🟠 Seuil orange (score &lt; Y)</label><input type="number" id="seuil-orange" min="0" step="0.5" oninput="sauvegarderBareme()"></div>
+        <div class="field"><label>🟢 Seuil vert (score &lt; A)</label><input type="number" id="seuil-vert" min="0" step="0.5" oninput="sauvegarderBareme()"></div>
+        <div class="field">
+          <label>💚 Excellent (= seuil vert, score ≥ A)</label>
+          <input type="number" id="seuil-excellent" min="0" step="0.5" readonly style="opacity:0.5;">
+        </div>
+        <div class="field"><label>Unité</label><input type="text" id="unite-score" placeholder="points, s, m…" oninput="sauvegarderBareme()"></div>
+        <div class="field"><label>Sens du score</label>
+          <select id="ordre-score" onchange="sauvegarderBareme()">
+            <option value="max">Plus grand = meilleur</option>
+            <option value="min">Plus petit = meilleur (chrono)</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Aperçu</div>
+        <div id="bareme-preview"></div>
+        <hr class="sep">
+        <div class="card-title">Tester</div>
+        <div class="form-row">
+          <div class="field"><label>Score test</label><input type="number" id="test-score" placeholder="ex: 25" oninput="testerBareme()"></div>
+          <div class="field"><label>Résultat</label><div id="test-result" style="font-size:1.8rem;padding-top:0.25rem;">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ Réinitialisation</div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+        <button class="btn btn-danger btn-sm" onclick="resetEleves()">🗑️ Supprimer les élèves</button>
+        <button class="btn btn-danger btn-sm" onclick="resetResultats()">🗑️ Effacer les résultats</button>
+        <button class="btn btn-danger btn-sm" onclick="resetAll()">💣 Réinitialiser la classe</button>
+      </div>
+    </div>
+  </div><!-- fin psec-bareme -->
+</div><!-- fin page-prof -->
+
+<!-- PAGE CLASSEMENT -->
+<div class="page" id="page-classement">
+  <div class="page-header">
+    <h1>🏆 Classement</h1>
+    <button class="btn btn-ghost btn-sm" onclick="renderClassement()">🔄</button>
+  </div>
+  <div class="section-note">Tapez sur votre prénom pour entrer votre score.</div>
+
+  <div class="grid-4" id="stats-cards" style="margin-bottom:1rem;"></div>
+  <div class="emoji-legend" id="emoji-legend"></div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap;">
+      <div class="card-title" style="margin:0;">Classement</div>
+      <select id="sort-classement" onchange="renderClassement()" style="width:auto;">
+        <option value="total">Par total</option>
+        <option value="s1">Par S1</option>
+        <option value="s2">Par S2</option>
+        <option value="progression">Par progression</option>
+        <option value="nom">Par nom</option>
+      </select>
+      <select id="filter-groupe-class" onchange="renderClassement()" style="width:auto;">
+        <option value="">Tous les groupes</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Élève</th><th>Groupe</th><th>Poule</th><th>S1</th><th>S2</th><th>Total</th><th>📊</th><th>Progression</th></tr></thead>
+        <tbody id="classement-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="card-sousgroupe-totaux" style="display:none;">
+    <div class="card-title">⬡ Totaux par sous-groupe</div>
+    <div id="sousgroupe-totaux"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- MOT DE PASSE OVERLAY -->
+<div id="pin-overlay">
+  <div id="pin-box">
+    <div style="font-size:1.2rem;font-weight:800;margin-bottom:0.25rem;">🔒 Accès professeur</div>
+    <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem;">Entrez votre mot de passe</div>
+    <input type="password" id="mdp-input" placeholder="Mot de passe…"
+      style="font-size:1.1rem;text-align:center;margin-bottom:0.75rem;letter-spacing:2px;"
+      oninput="document.getElementById('pin-error').textContent=''"
+      onkeydown="if(event.key==='Enter')checkPIN();if(event.key==='Escape')closePIN();"
+      autocomplete="off">
+    <div style="display:flex;gap:0.5rem;justify-content:center;">
+      <button class="btn btn-primary" onclick="checkPIN()" style="flex:1;">Entrer</button>
+      <button class="btn btn-ghost" onclick="closePIN()">Annuler</button>
+    </div>
+    <div id="pin-error" style="color:var(--red);font-size:0.85rem;min-height:1.2rem;margin-top:0.5rem;"></div>
+  </div>
+</div>
+
+<!-- KEYPAD OVERLAY -->
+<div id="keypad-overlay" onclick="closeKeypad(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:flex-end;justify-content:center;">
+  <div id="keypad-panel" style="background:var(--bg2);border:1px solid var(--border2);border-radius:20px 20px 0 0;padding:1.25rem 1.25rem 2rem;width:100%;max-width:420px;box-shadow:var(--shadow);">
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+      <div style="flex:1;">
+        <div id="keypad-label" style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);margin-bottom:2px;"></div>
+        <div id="keypad-display" style="font-family:'JetBrains Mono',monospace;font-size:2.2rem;font-weight:700;color:var(--accent2);min-height:2.8rem;letter-spacing:-1px;">—</div>
+      </div>
+      <button onclick="closeKeypad()" style="background:var(--bg3);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;color:var(--text2);font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <!-- Poule scores panel (for classement mode) -->
+    <div id="keypad-poules-panel" style="display:none;margin-bottom:1rem;"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;">
+      <button class="kbtn" onclick="kbdKey('7')">7</button><button class="kbtn" onclick="kbdKey('8')">8</button><button class="kbtn" onclick="kbdKey('9')">9</button>
+      <button class="kbtn" onclick="kbdKey('4')">4</button><button class="kbtn" onclick="kbdKey('5')">5</button><button class="kbtn" onclick="kbdKey('6')">6</button>
+      <button class="kbtn" onclick="kbdKey('1')">1</button><button class="kbtn" onclick="kbdKey('2')">2</button><button class="kbtn" onclick="kbdKey('3')">3</button>
+      <button class="kbtn" onclick="kbdKey('.')">.</button><button class="kbtn" onclick="kbdKey('0')">0</button><button class="kbtn kbtn-del" onclick="kbdDel()">⌫</button>
+    </div>
+    <button class="kbtn kbtn-ok" onclick="kbdConfirm()" style="margin-top:0.6rem;width:100%;">Valider ✓</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// STORAGE & DATA
+// ============================================================
+var EMOJIS = {rouge:'🔴',orange:'🟠',vert:'🟢',excellent:'💚'};
+
+var DATA_DEFAULT = function() {
+  return {
+    eleves:[], pouleColors:['#4f7fff','#ff4f6d','#3cdc8c','#ffd700'],
+    pouleNames:['Poule 1','Poule 2','Poule 3','Poule 4'],
+    bareme:{rouge:10,orange:20,vert:30,excellent:30,unite:'points',ordre:'max',emojis:EMOJIS},
+    currentSession:1, nextId:1, pin:'1234'
+  };
+};
+
+var STORE = {currentClasse:null,classes:{}};
+var DATA = DATA_DEFAULT();
+
+function loadStore() {
+  var s = localStorage.getItem('eps_store_v3');
+  if (s) { try { STORE = JSON.parse(s); } catch(e){} }
+  // Migration from older versions
+  if (!STORE.classes || Object.keys(STORE.classes).length === 0) {
+    var old = localStorage.getItem('eps_manager_store') || localStorage.getItem('eps_manager_v2');
+    var oldData = DATA_DEFAULT();
+    if (old) { try { var p = JSON.parse(old); oldData = p.classes ? Object.values(p.classes)[0].data : Object.assign(DATA_DEFAULT(), p); } catch(e){} }
+    var id = 'c_' + Date.now();
+    STORE = {currentClasse:id, classes:{}};
+    STORE.classes[id] = {nom:'6ème A', data:oldData};
+  }
+  if (!STORE.currentClasse || !STORE.classes[STORE.currentClasse])
+    STORE.currentClasse = Object.keys(STORE.classes)[0];
+  DATA = STORE.classes[STORE.currentClasse].data;
+  fixData();
+}
+
+function fixData() {
+  if (!DATA.bareme) DATA.bareme = DATA_DEFAULT().bareme;
+  DATA.bareme.emojis = EMOJIS;
+  DATA.bareme.excellent = DATA.bareme.vert; // always sync
+  if (!DATA.pin) DATA.pin = 'prof';
+  if (!DATA.eleves) DATA.eleves = [];
+  DATA.eleves.forEach(function(e){ migrateScores(e); if(!e.groupe) e.groupe=''; if(!e.sousGroupe) e.sousGroupe=''; });
+}
+
+var _saveTimer = null;
+
+function save() {
+  // Sauvegarde immédiate
+  STORE.classes[STORE.currentClasse].data = DATA;
+  localStorage.setItem('eps_store_v3', JSON.stringify(STORE));
+}
+
+function saveDebounced() {
+  // Sauvegarde différée (utilisée pour les inputs rapides)
+  if (_saveTimer) clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(save, 300);
+}
+
+// Sauvegarde automatique toutes les 10 secondes en arrière-plan
+setInterval(save, 10000);
+
+// Sauvegarde avant de quitter la page
+window.addEventListener('beforeunload', save);
+
+function migrateScores(e) {
+  if (!e.scores) e.scores = {};
+  ['s1','s2'].forEach(function(sk){
+    if (!e.scores[sk] || typeof e.scores[sk] !== 'object')
+      e.scores[sk] = {vs0:null,vs1:null,vs2:null,vs3:null};
+  });
+}
+
+loadStore();
+
+// ============================================================
+// MULTI-CLASSE
+// ============================================================
+function renderClasseSelect() {
+  var sel = document.getElementById('classe-select');
+  sel.innerHTML = Object.keys(STORE.classes).map(function(id){
+    return '<option value="'+id+'"'+(id===STORE.currentClasse?' selected':'')+'>'+STORE.classes[id].nom+'</option>';
+  }).join('');
+}
+
+function changerClasse(id) {
+  if (!STORE.classes[id]) return;
+  STORE.currentClasse = id;
+  DATA = STORE.classes[id].data;
+  fixData();
+  save();
+  renderAll();
+  toast('📋 '+STORE.classes[id].nom);
+}
+
+function nouvelleClasse() {
+  var nom = prompt('Nom de la nouvelle classe :','Nouvelle classe');
+  if (!nom || !nom.trim()) return;
+  var id = 'c_'+Date.now();
+  STORE.classes[id] = {nom:nom.trim(), data:DATA_DEFAULT()};
+  STORE.currentClasse = id;
+  DATA = STORE.classes[id].data;
+  save();
+  renderClasseSelect();
+  renderAll();
+  toast('Classe "'+nom.trim()+'" créée ✅');
+}
+
+function renommerClasse() {
+  var nom = prompt('Nouveau nom :',STORE.classes[STORE.currentClasse].nom);
+  if (!nom || !nom.trim()) return;
+  STORE.classes[STORE.currentClasse].nom = nom.trim();
+  save();
+  renderClasseSelect();
+  toast('Renommée ✅');
+}
+
+function supprimerClasse() {
+  if (Object.keys(STORE.classes).length <= 1) { toast('Impossible : dernière classe','⚠️'); return; }
+  var nom = STORE.classes[STORE.currentClasse].nom;
+  if (!confirm('Supprimer "'+nom+'" ?')) return;
+  delete STORE.classes[STORE.currentClasse];
+  STORE.currentClasse = Object.keys(STORE.classes)[0];
+  DATA = STORE.classes[STORE.currentClasse].data;
+  fixData();
+  save();
+  renderClasseSelect();
+  renderAll();
+}
+
+function renderAll() {
+  var active = document.querySelector('.page.active');
+  var name = active ? active.id.replace('page-','') : 'eleves';
+  if (name==='eleves') renderElevesPage();
+  else if (name==='classement') renderClassement();
+  else if (name==='prof') { renderResultsPage(); renderPoules(); renderBareme(); }
+  syncSessionBtns();
+  updateGroupeFilters();
+}
+
+// ============================================================
+// ============================================================
+// MOT DE PASSE PROTECTION
+// ============================================================
+var pinTarget = null;
+
+function demandePIN(page) {
+  pinTarget = page;
+  document.getElementById('pin-error').textContent = '';
+  document.getElementById('mdp-input').value = '';
+  document.getElementById('pin-overlay').style.display = 'flex';
+  setTimeout(function(){ document.getElementById('mdp-input').focus(); }, 100);
+}
+
+function checkPIN() {
+  var saisi = document.getElementById('mdp-input').value.trim().toLowerCase();
+  var mdp = (DATA.pin || 'prof').toLowerCase();
+  if (saisi === mdp) {
+    document.getElementById('pin-overlay').style.display = 'none';
+    showPage(pinTarget);
+    pinTarget = null;
+    document.getElementById('mdp-input').value = '';
+  } else {
+    document.getElementById('pin-error').textContent = 'Mot de passe incorrect ❌';
+    document.getElementById('mdp-input').value = '';
+    document.getElementById('mdp-input').focus();
+  }
+}
+
+function closePIN() {
+  document.getElementById('pin-overlay').style.display = 'none';
+  pinTarget = null;
+  document.getElementById('mdp-input').value = '';
+}
+
+function changerPIN() {
+  var np = document.getElementById('nouveau-pin').value.trim();
+  if (!np) { toast('Mot de passe vide ⚠️'); return; }
+  DATA.pin = np;
+  save();
+  document.getElementById('nouveau-pin').value = '';
+  toast('Mot de passe mis à jour ✅');
+}
+
+// keyboard handler for PIN removed (now handled inline on the input)
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  var tab = document.getElementById('tab-'+name);
+  if (tab) tab.classList.add('active');
+  if (name==='eleves') renderElevesPage();
+  else if (name==='classement') renderClassement();
+  else if (name==='prof') { renderResultsPage(); renderBareme(); renderPoules(); }
+}
+
+function showProfSection(sec) {
+  ['resultats','poules','bareme'].forEach(function(s){
+    document.getElementById('psec-'+s).style.display = s===sec?'block':'none';
+    document.getElementById('pmenu-'+s).classList.toggle('active', s===sec);
+  });
+  if (sec==='resultats') renderResultsPage();
+  else if (sec==='poules') renderPoules();
+  else if (sec==='bareme') renderBareme();
+}
+
+function setSession(n) {
+  DATA.currentSession = n;
+  save();
+  syncSessionBtns();
+  renderEleveAbsents();
+  renderResultsPage();
+}
+
+function syncSessionBtns() {
+  var n = DATA.currentSession || 1;
+  document.querySelectorAll('.session-toggle button').forEach(function(b){b.classList.remove('active');});
+  ['sess-btn-'+n,'res-sess-'+n].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.classList.add('active');
+  });
+  var bs = document.getElementById('badge-session');
+  if (bs) bs.textContent = 'Séance '+n;
+}
+
+// ============================================================
+// GROUPES & SOUS-GROUPES
+// ============================================================
+function getGroupes() {
+  var gs = {};
+  DATA.eleves.forEach(function(e){
+    if (e.groupe) gs['g:'+e.groupe] = e.groupe;
+    if (e.sousGroupe) gs['s:'+e.sousGroupe] = '⬡ '+e.sousGroupe;
+  });
+  return gs; // { key: label }
+}
+
+function matchFiltreGroupe(e, fg) {
+  if (!fg) return true;
+  if (fg.slice(0,2)==='g:') return e.groupe === fg.slice(2);
+  if (fg.slice(0,2)==='s:') return e.sousGroupe === fg.slice(2);
+  return false;
+}
+
+function updateGroupeFilters() {
+  var gs = getGroupes();
+  var keys = Object.keys(gs).sort();
+  ['filter-groupe-res','filter-groupe-class'].forEach(function(id){
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">Tous</option>' +
+      keys.map(function(k){ return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+gs[k]+'</option>'; }).join('');
+  });
+}
+
+// ============================================================
+// ÉLÈVES
+// ============================================================
+function ajouterEleves() {
+  var raw = document.getElementById('input-eleves').value;
+  var groupe = document.getElementById('input-groupe').value.trim();
+  var noms = raw.split(/[\n,;]+/).map(function(n){return n.trim();}).filter(function(n){return n.length>0;});
+  if (!noms.length) return toast('Entrez au moins un nom','⚠️');
+  var added = 0;
+  noms.forEach(function(nom){
+    if (!DATA.eleves.find(function(e){return e.nom.toLowerCase()===nom.toLowerCase();})) {
+      DATA.eleves.push({id:DATA.nextId++,nom:nom,groupe:groupe,poule:null,absents:[],scores:{s1:{vs0:null,vs1:null,vs2:null,vs3:null},s2:{vs0:null,vs1:null,vs2:null,vs3:null}}});
+      added++;
+    }
+  });
+  save();
+  document.getElementById('input-eleves').value='';
+  renderElevesPage();
+  repartirPoulesAuto();
+  updateGroupeFilters();
+  toast(added+' élève(s) ajouté(s) ✅');
+}
+
+function supprimerEleve(id) {
+  DATA.eleves = DATA.eleves.filter(function(e){return e.id!==id;});
+  save(); renderElevesPage();
+}
+
+function toggleAbsent(id) {
+  var e = DATA.eleves.find(function(e){return e.id===id;});
+  if (!e) return;
+  var s = DATA.currentSession;
+  if (e.absents.includes(s)) e.absents = e.absents.filter(function(x){return x!==s;});
+  else e.absents.push(s);
+  save(); renderEleveAbsents(); renderElevesTable();
+}
+
+function reinitAbsents() {
+  var s = DATA.currentSession;
+  DATA.eleves.forEach(function(e){e.absents=e.absents.filter(function(x){return x!==s;});});
+  save(); renderEleveAbsents(); renderElevesTable();
+  toast('Absences réinitialisées');
+}
+
+function renderElevesPage() { renderEleveAbsents(); renderElevesTable(); }
+
+function renderEleveAbsents() {
+  var c = document.getElementById('absent-list'); if(!c) return;
+  if (!DATA.eleves.length) { c.innerHTML='<div style="color:var(--text2);font-size:0.85rem;">Aucun élève.</div>'; return; }
+  var s = DATA.currentSession;
+  c.innerHTML = DATA.eleves.map(function(e){
+    var isAbs = e.absents.includes(s);
+    var dot = e.poule!==null?'<span class="poule-dot" style="background:'+DATA.pouleColors[e.poule]+'"></span>':'';
+    return '<div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem 0;border-bottom:1px solid var(--border);">'+dot+
+      '<span style="flex:1;font-size:0.88rem;'+(isAbs?'opacity:0.5;text-decoration:line-through;':'')+'">'+e.nom+(e.groupe?'<span style="font-size:0.7rem;color:var(--text2);margin-left:4px;">'+e.groupe+'</span>':'')+'</span>'+
+      '<button class="btn btn-sm '+(isAbs?'btn-danger':'btn-ghost')+'" onclick="toggleAbsent('+e.id+')">'+(isAbs?'❌ Absent':'✅ Présent')+'</button>'+
+      '</div>';
+  }).join('');
+}
+
+function renderElevesTable() {
+  var tbody = document.getElementById('eleves-table'); if(!tbody) return;
+  document.getElementById('badge-count').textContent = DATA.eleves.length;
+  if (!DATA.eleves.length) { tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text2);padding:2rem;">Aucun élève</td></tr>'; return; }
+  tbody.innerHTML = DATA.eleves.map(function(e){
+    var pLabel = e.poule!==null?
+      '<span style="display:inline-flex;align-items:center;gap:4px;"><span class="poule-dot" style="background:'+DATA.pouleColors[e.poule]+'"></span>'+DATA.pouleNames[e.poule]+'</span>':
+      '<span style="color:var(--text3);">—</span>';
+    var s1 = getTotalSession(e,1); var s2 = getTotalSession(e,2);
+    var statut = e.absents.includes(DATA.currentSession)?'<span class="absent-tag">Absent S'+DATA.currentSession+'</span>':'<span style="color:var(--green);font-size:0.8rem;font-weight:600;">Présent</span>';
+    return '<tr><td style="font-weight:700;">'+e.nom+'</td>'+
+      '<td style="color:var(--text2);">'+(e.groupe||'—')+(e.sousGroupe?'<span style="margin-left:5px;color:var(--accent2);font-size:0.78rem;">⬡ '+e.sousGroupe+'</span>':'')+'</td>'+
+      '<td>'+pLabel+'</td>'+
+      '<td style="font-family:monospace;">'+(s1!==null?s1:'—')+'</td>'+
+      '<td style="font-family:monospace;">'+(s2!==null?s2:'—')+'</td>'+
+      '<td>'+statut+'</td>'+
+      '<td><button class="btn btn-ghost btn-sm" onclick="supprimerEleve('+e.id+')">🗑️</button></td></tr>';
+  }).join('');
+}
+
+// ============================================================
+// SCORES / TOTAUX
+// ============================================================
+function getTotalSession(e, sess) {
+  migrateScores(e);
+  var s = e.scores['s'+sess]; if(!s) return null;
+  var total = null;
+  [0,1,2,3].forEach(function(pi){
+    var v = s['vs'+pi];
+    if (v!==null&&v!==undefined) total=(total||0)+v;
+  });
+  return total;
+}
+
+function getTotal(e) {
+  var t1=getTotalSession(e,1), t2=getTotalSession(e,2);
+  if (t1!==null&&t2!==null) return t1+t2;
+  if (t1!==null) return t1;
+  if (t2!==null) return t2;
+  return null;
+}
+
+function getProgression(e) {
+  var t1=getTotalSession(e,1), t2=getTotalSession(e,2);
+  if (t1===null||t2===null||t1===0) return null;
+  return ((t2-t1)/t1)*100;
+}
+
+function getEmoji(total) {
+  if (total===null) return '—';
+  var b = DATA.bareme;
+  if (total < b.rouge) return EMOJIS.rouge;
+  if (total < b.orange) return EMOJIS.orange;
+  if (total < b.vert) return EMOJIS.vert;
+  return EMOJIS.excellent;
+}
+
+// ============================================================
+// PAGE RÉSULTATS
+// ============================================================
+function renderResultsPage() {
+  var c = document.getElementById('resultats-list'); if(!c) return;
+  updateGroupeFilters();
+  var sess = DATA.currentSession;
+  var fp = (document.getElementById('filter-poule')||{}).value||'';
+  var fg = (document.getElementById('filter-groupe-res')||{}).value||'';
+
+  var eleves = DATA.eleves.filter(function(e){
+    if (fp!==''&&e.poule!==parseInt(fp)) return false;
+    if (fg!=='') return matchFiltreGroupe(e, fg);
+    return true;
+  });
+
+  if (!eleves.length) { c.innerHTML='<div style="text-align:center;color:var(--text2);padding:3rem;">Aucun élève.</div>'; return; }
+
+  var n = eleves.length;
+  var minW = n<=12?280:n<=20?230:190;
+  var nameF = n<=12?'1.05rem':n<=20?'0.92rem':'0.82rem';
+  var scoreF = n<=12?'1.1rem':n<=20?'0.95rem':'0.85rem';
+  var dotS = n<=12?11:9;
+  var pad = n<=12?'0.85rem 1rem':n<=20?'0.65rem 0.8rem':'0.5rem 0.65rem';
+  var gap = n<=12?'0.65rem':n<=20?'0.5rem':'0.4rem';
+  var scoreW = n<=12?'62px':n<=20?'54px':'46px';
+
+  var cards = eleves.map(function(e){
+    migrateScores(e);
+    var isAbs = e.absents.includes(sess);
+    var sk = 's'+sess;
+    var totalSess = getTotalSession(e,sess);
+    var emoji = getEmoji(getTotal(e));
+    var dotColor = e.poule!==null?DATA.pouleColors[e.poule]:'transparent';
+
+    var pInputs = [0,1,2,3].map(function(pi){
+      var color = DATA.pouleColors[pi];
+      var pName = DATA.pouleNames[pi];
+      var stored = e.scores[sk]['vs'+pi];
+      var val = (stored!==null&&stored!==undefined)?stored:null;
+      var hasVal = val!==null;
+      var dis = isAbs?'opacity:0.35;pointer-events:none;':'';
+      return '<div style="display:flex;flex-direction:column;align-items:center;gap:3px;'+dis+'">' +
+        '<div style="width:'+dotS+'px;height:'+dotS+'px;border-radius:50%;background:'+color+';"></div>' +
+        '<div class="score-trigger '+(hasVal?'has-value':'empty')+'" ' +
+        'data-eid="'+e.id+'" data-pi="'+pi+'" data-nom="'+encodeURIComponent(e.nom)+'" data-pname="'+encodeURIComponent(pName)+'" ' +
+        'style="width:'+scoreW+';font-size:'+scoreF+';border:1.5px solid '+(hasVal?color:'var(--border)')+';color:'+(hasVal?'var(--accent2)':'var(--text3)')+';" ' +
+        'onclick="handleScoreTap(this)">'+(val!==null?val:'—')+'</div>' +
+        '</div>';
+    }).join('');
+
+    var badge = totalSess!==null?
+      '<span style="font-family:\'JetBrains Mono\',monospace;font-size:'+scoreF+';font-weight:700;color:var(--accent2);white-space:nowrap;">'+totalSess+' '+emoji+'</span>':
+      '<span style="font-size:0.75rem;color:var(--text3);">—</span>';
+
+    return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:'+pad+';display:flex;flex-direction:column;gap:0.4rem;'+(isAbs?'opacity:0.4;':'')+'">'+
+      '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">'+
+      '<span style="width:'+dotS+'px;height:'+dotS+'px;border-radius:50%;background:'+dotColor+';display:inline-block;flex-shrink:0;"></span>'+
+      '<span style="font-weight:700;font-size:'+nameF+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">'+e.nom+'</span>'+
+      badge+'</div>'+
+      '<div style="display:flex;gap:0.35rem;justify-content:space-between;">'+pInputs+'</div></div>';
+  }).join('');
+
+  c.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax('+minW+'px,1fr));gap:'+gap+';">'+cards+'</div>';
+}
+
+function handleScoreTap(el) {
+  var eid=parseInt(el.getAttribute('data-eid'));
+  var pi=parseInt(el.getAttribute('data-pi'));
+  openKeypad(eid, pi, decodeURIComponent(el.getAttribute('data-nom')), decodeURIComponent(el.getAttribute('data-pname')));
+}
+
+// ============================================================
+// BARÈME
+// ============================================================
+function sauvegarderBareme() {
+  var r = parseFloat(document.getElementById('seuil-rouge').value)||0;
+  var o = parseFloat(document.getElementById('seuil-orange').value)||0;
+  var v = parseFloat(document.getElementById('seuil-vert').value)||0;
+  DATA.bareme.rouge = r;
+  DATA.bareme.orange = o;
+  DATA.bareme.vert = v;
+  DATA.bareme.excellent = v; // sync
+  document.getElementById('seuil-excellent').value = v;
+  DATA.bareme.unite = document.getElementById('unite-score').value;
+  DATA.bareme.ordre = document.getElementById('ordre-score').value;
+  DATA.bareme.emojis = EMOJIS;
+  saveDebounced();
+  renderBaremePreview();
+}
+
+function testerBareme() {
+  var val = parseFloat(document.getElementById('test-score').value);
+  var el = document.getElementById('test-result');
+  if (isNaN(val)) { el.textContent='—'; return; }
+  el.textContent = getEmoji(val)+' ('+val+' '+(DATA.bareme.unite||'')+')';
+}
+
+function renderBareme() {
+  DATA.bareme.emojis = EMOJIS;
+  DATA.bareme.excellent = DATA.bareme.vert;
+  document.getElementById('seuil-rouge').value = DATA.bareme.rouge;
+  document.getElementById('seuil-orange').value = DATA.bareme.orange;
+  document.getElementById('seuil-vert').value = DATA.bareme.vert;
+  document.getElementById('seuil-excellent').value = DATA.bareme.vert;
+  document.getElementById('unite-score').value = DATA.bareme.unite||'';
+  document.getElementById('ordre-score').value = DATA.bareme.ordre||'max';
+  renderBaremePreview();
+}
+
+function renderBaremePreview() {
+  var b=DATA.bareme, u=b.unite||'pts';
+  document.getElementById('bareme-preview').innerHTML =
+    '<div style="display:flex;flex-direction:column;gap:0.5rem;">'+
+    row('rgba(255,79,109,0.1)','var(--red)',EMOJIS.rouge,'Score &lt; <b>'+b.rouge+'</b> '+u)+
+    row('rgba(255,140,66,0.1)','var(--orange)',EMOJIS.orange,b.rouge+' ≤ score &lt; <b>'+b.orange+'</b> '+u)+
+    row('rgba(60,220,140,0.1)','var(--green)',EMOJIS.vert,b.orange+' ≤ score &lt; <b>'+b.vert+'</b> '+u)+
+    row('rgba(31,170,107,0.1)','var(--dkgreen)',EMOJIS.excellent,'Score ≥ <b>'+b.vert+'</b> '+u+' — Excellent !')+
+    '</div>';
+}
+
+function row(bg,border,emoji,txt) {
+  return '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem;background:'+bg+';border-radius:8px;border-left:3px solid '+border+';"><span style="font-size:1.4rem;">'+emoji+'</span><span>'+txt+'</span></div>';
+}
+
+// ============================================================
+// CLASSEMENT
+// ============================================================
+function renderClassement() {
+  updateGroupeFilters();
+  var sort = (document.getElementById('sort-classement')||{}).value||'total';
+  var fg = (document.getElementById('filter-groupe-class')||{}).value||'';
+
+  var eleves = DATA.eleves.filter(function(e){ return fg===''||matchFiltreGroupe(e,fg); });
+
+  var asc = DATA.bareme.ordre==='min';
+  eleves.sort(function(a,b){
+    if (sort==='total'||asc) {
+      var ta=getTotal(a),tb=getTotal(b);
+      if(ta===null)return 1;if(tb===null)return -1;
+      return asc?ta-tb:tb-ta;
+    }
+    if (sort==='s1'){var ta=getTotalSession(a,1),tb=getTotalSession(b,1);if(ta===null)return 1;if(tb===null)return -1;return tb-ta;}
+    if (sort==='s2'){var ta=getTotalSession(a,2),tb=getTotalSession(b,2);if(ta===null)return 1;if(tb===null)return -1;return tb-ta;}
+    if (sort==='progression'){var pa=getProgression(a),pb=getProgression(b);if(pa===null)return 1;if(pb===null)return -1;return pb-pa;}
+    if (sort==='nom') return a.nom.localeCompare(b.nom);
+    return 0;
+  });
+
+  var withScores = eleves.filter(function(e){return getTotal(e)!==null;});
+  var totals = withScores.map(function(e){return getTotal(e);});
+  var avg = totals.length?(totals.reduce(function(a,b){return a+b;},0)/totals.length).toFixed(1):'—';
+  var best = totals.length?(asc?Math.min(...totals):Math.max(...totals)):'—';
+  var withProg = eleves.filter(function(e){return getProgression(e)!==null;});
+  var avgProg = withProg.length?(withProg.map(function(e){return getProgression(e);}).reduce(function(a,b){return a+b;},0)/withProg.length).toFixed(1)+'%':'—';
+
+  var sc = document.getElementById('stats-cards');
+  if (sc) sc.innerHTML =
+    '<div class="stat-card"><div class="val">'+eleves.length+'</div><div class="lbl">Élèves</div></div>'+
+    '<div class="stat-card"><div class="val">'+avg+'</div><div class="lbl">Moyenne</div></div>'+
+    '<div class="stat-card"><div class="val">'+best+'</div><div class="lbl">'+(asc?'Meilleur temps':'Meilleur score')+'</div></div>'+
+    '<div class="stat-card"><div class="val">'+avgProg+'</div><div class="lbl">Prog. moy.</div></div>';
+
+  var leg = document.getElementById('emoji-legend');
+  if (leg) {
+    var b=DATA.bareme;
+    leg.innerHTML = '<span>'+EMOJIS.rouge+' &lt;'+b.rouge+'</span><span>'+EMOJIS.orange+' '+b.rouge+'–'+b.orange+'</span><span>'+EMOJIS.vert+' '+b.orange+'–'+b.vert+'</span><span>'+EMOJIS.excellent+' ≥'+b.vert+'</span>';
+  }
+
+  var tbody = document.getElementById('classement-table'); if(!tbody) return;
+  if (!eleves.length) { tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text2);padding:2rem;">Aucun élève</td></tr>'; return; }
+  var maxTotal = totals.length?(asc?null:Math.max(...totals)):1;
+
+  tbody.innerHTML = eleves.map(function(e,i){
+    var rank=i+1, rc=rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+    var total=getTotal(e), emoji=getEmoji(total);
+    var prog=getProgression(e);
+    var progHtml='—';
+    if (prog!==null){
+      var cls=prog>0?'prog-up':prog<0?'prog-down':'prog-neutral';
+      var arr=prog>0?'↑':prog<0?'↓':'→';
+      progHtml='<span class="'+cls+'">'+arr+' '+Math.abs(prog).toFixed(1)+'%</span>';
+    }
+    var dot=e.poule!==null?'<span class="poule-dot" style="background:'+DATA.pouleColors[e.poule]+'"></span>':'';
+    var s1=getTotalSession(e,1), s2=getTotalSession(e,2);
+    var pct=total!==null&&maxTotal?Math.round((total/maxTotal)*100):0;
+    var barC=emoji===EMOJIS.excellent?'#1faa6b':emoji===EMOJIS.vert?'#3cdc8c':emoji===EMOJIS.orange?'#ff8c42':'#ff4f6d';
+
+    return '<tr class="eleve-row-clickable" onclick="ouvrirScoresEleve('+e.id+')" title="Entrer mes scores">'+
+      '<td><div class="rank-circle '+rc+'">'+rank+'</div></td>'+
+      '<td style="font-weight:700;">'+e.nom+'</td>'+
+      '<td style="color:var(--text2);font-size:0.82rem;">'+(e.groupe||'')+(e.sousGroupe?'<span style="margin-left:4px;color:var(--accent2);">⬡ '+e.sousGroupe+'</span>':'')+'</td>'+
+      '<td><span style="display:inline-flex;align-items:center;gap:4px;">'+dot+' '+(e.poule!==null?DATA.pouleNames[e.poule]:'—')+'</span></td>'+
+      '<td style="font-family:monospace;">'+(s1!==null?s1:'—')+'</td>'+
+      '<td style="font-family:monospace;">'+(s2!==null?s2:'—')+'</td>'+
+      '<td><div style="font-family:monospace;font-weight:700;">'+(total!==null?total:'—')+'</div>'+
+        '<div class="progress-bar" style="width:80px;"><div class="progress-bar-fill" style="width:'+pct+'%;background:'+barC+';"></div></div></td>'+
+      '<td style="font-size:1.3rem;">'+emoji+'</td>'+
+      '<td>'+progHtml+'</td>'+
+      '</tr>';
+  }).join('');
+
+  renderSousGroupeTotaux(eleves);
+}
+
+function renderSousGroupeTotaux(eleves) {
+  var card = document.getElementById('card-sousgroupe-totaux');
+  var container = document.getElementById('sousgroupe-totaux');
+  if (!card || !container) return;
+
+  // Collect all sous-groupes present in current filtered list
+  var sgMap = {}; // sousGroupe -> [eleves]
+  eleves.forEach(function(e) {
+    if (!e.sousGroupe) return;
+    if (!sgMap[e.sousGroupe]) sgMap[e.sousGroupe] = [];
+    sgMap[e.sousGroupe].push(e);
+  });
+
+  var sgs = Object.keys(sgMap).sort();
+  if (!sgs.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  // Global max for progress bar
+  var allTotals = eleves.map(function(e){return getTotal(e);}).filter(function(t){return t!==null;});
+  var globalMax = allTotals.length ? Math.max.apply(null, allTotals) : 1;
+
+  container.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.75rem;">' +
+    sgs.map(function(sg) {
+      var membres = sgMap[sg];
+      var totaux = membres.map(function(e){return getTotal(e);}).filter(function(t){return t!==null;});
+      var somme = totaux.reduce(function(a,b){return a+b;}, 0);
+      var moy = totaux.length ? (somme / totaux.length).toFixed(1) : '—';
+      var best = totaux.length ? Math.max.apply(null, totaux) : null;
+      var emoji = getEmoji(moy==='—'?null:parseFloat(moy));
+      var pct = globalMax > 0 && somme > 0 ? Math.round((somme / (globalMax * membres.length)) * 100) : 0;
+      var barC = emoji===EMOJIS.excellent?'#1faa6b':emoji===EMOJIS.vert?'#3cdc8c':emoji===EMOJIS.orange?'#ff8c42':'#ff4f6d';
+
+      return '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:0.85rem 1rem;">' +
+        '<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">' +
+          '<span style="font-weight:800;font-size:1rem;flex:1;">⬡ '+sg+'</span>' +
+          '<span style="font-size:1.3rem;">'+emoji+'</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;text-align:center;margin-bottom:0.5rem;">' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:1.1rem;color:var(--accent2);">'+somme+'</div><div style="font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;">Total</div></div>' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:1.1rem;">'+moy+'</div><div style="font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;">Moyenne</div></div>' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:1.1rem;">'+(best!==null?best:'—')+'</div><div style="font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;">Meilleur</div></div>' +
+        '</div>' +
+        '<div style="font-size:0.72rem;color:var(--text2);margin-bottom:4px;">'+membres.length+' élève'+(membres.length>1?'s':'')+' · '+totaux.length+' score'+(totaux.length>1?'s':'')+'</div>' +
+        '<div class="progress-bar"><div class="progress-bar-fill" style="width:'+pct+'%;background:'+barC+';"></div></div>' +
+        '</div>';
+    }).join('') +
+  '</div>';
+}
+
+// Open a student's score sheet from classement (student self-entry)
+function ouvrirScoresEleve(eleveId) {
+  var e = DATA.eleves.find(function(el){return el.id===eleveId;});
+  if (!e) return;
+  migrateScores(e);
+  var sess = DATA.currentSession;
+  var sk = 's'+sess;
+  var isAbs = e.absents.includes(sess);
+  if (isAbs) { toast(e.nom+' est marqué absent','⚠️'); return; }
+
+  // Build poule selector inside the keypad panel
+  var panel = document.getElementById('keypad-poules-panel');
+  panel.style.display = 'block';
+
+  var pouleBtns = [0,1,2,3].map(function(pi){
+    var color = DATA.pouleColors[pi];
+    var pName = DATA.pouleNames[pi];
+    var stored = e.scores[sk]['vs'+pi];
+    var val = (stored!==null&&stored!==undefined)?stored:null;
+    var hasVal = val!==null;
+    return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'+
+      '<div style="font-size:0.65rem;font-weight:700;color:'+color+';text-transform:uppercase;letter-spacing:0.3px;white-space:nowrap;">'+pName+'</div>'+
+      '<div class="score-trigger '+(hasVal?'has-value':'empty')+' kpsel" '+
+      'data-eid="'+e.id+'" data-pi="'+pi+'" data-nom="'+encodeURIComponent(e.nom)+'" data-pname="'+encodeURIComponent(pName)+'" '+
+      'style="width:64px;font-size:1rem;border:2px solid '+(hasVal?color:'var(--border)')+';color:'+(hasVal?color:'var(--text3)')+';" '+
+      'onclick="switchKbdTarget(this)">'+
+      (val!==null?val:'—')+'</div></div>';
+  }).join('');
+
+  panel.innerHTML = '<div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.5rem;font-weight:600;">Score contre chaque poule :</div>'+
+    '<div style="display:flex;gap:0.5rem;justify-content:space-between;margin-bottom:0.75rem;">'+pouleBtns+'</div>';
+
+  // Auto-select first null poule or first
+  var firstNull = null;
+  [0,1,2,3].forEach(function(pi){
+    if (firstNull===null && (e.scores[sk]['vs'+pi]===null||e.scores[sk]['vs'+pi]===undefined)) firstNull=pi;
+  });
+  var startPi = firstNull!==null?firstNull:0;
+  openKeypad(eleveId, startPi, e.nom, DATA.pouleNames[startPi]);
+  // Highlight the active button
+  setTimeout(function(){
+    var btns = document.querySelectorAll('.kpsel');
+    btns.forEach(function(b){ b.style.border = '2px solid var(--border)'; });
+    if (btns[startPi]) btns[startPi].style.border = '2px solid var(--accent2)';
+  }, 50);
+}
+
+function switchKbdTarget(el) {
+  var eid=parseInt(el.getAttribute('data-eid'));
+  var pi=parseInt(el.getAttribute('data-pi'));
+  var nom=decodeURIComponent(el.getAttribute('data-nom'));
+  var pname=decodeURIComponent(el.getAttribute('data-pname'));
+  // Update highlight
+  document.querySelectorAll('.kpsel').forEach(function(b){
+    b.style.border='2px solid var(--border)';
+  });
+  var color = DATA.pouleColors[pi];
+  el.style.border = '2px solid '+color;
+  openKeypad(eid, pi, nom, pname);
+}
+
+// ============================================================
+// POULES
+// ============================================================
+function repartirPoules() { repartirPoulesAuto(); toast('Poules réparties 🎲'); renderPoules(); }
+
+function repartirPoulesAuto() {
+  if (!DATA.eleves.length) return;
+  var shuffled = DATA.eleves.slice().sort(function(){return Math.random()-0.5;});
+  shuffled.forEach(function(e,i){
+    DATA.eleves.find(function(el){return el.id===e.id;}).poule = i%4;
+  });
+  save();
+}
+
+function moveEleve(eleveId, toPoule) {
+  var e = DATA.eleves.find(function(el){return el.id===eleveId;});
+  if (e) { e.poule=toPoule; save(); renderPoules(); }
+}
+
+function setSousGroupe(eleveId, val) {
+  var e = DATA.eleves.find(function(el){return el.id===eleveId;});
+  if (e) { e.sousGroupe = val.trim(); saveDebounced(); renderPoules(); }
+}
+
+function renderPoules() {
+  var cp = document.getElementById('color-pickers');
+  if (cp) cp.innerHTML = DATA.pouleNames.map(function(name,i){
+    return '<div class="color-row">'+
+      '<label>'+name+'</label>'+
+      '<input type="color" value="'+DATA.pouleColors[i]+'" onchange="updatePouleColor('+i+',this.value)">'+
+      '<input type="text" value="'+name+'" style="width:130px;" onchange="updatePouleName('+i+',this.value)">'+
+      '<span style="font-size:0.75rem;color:var(--text2);">'+DATA.eleves.filter(function(e){return e.poule===i;}).length+' élèves</span>'+
+      '</div>';
+  }).join('');
+
+  var grid = document.getElementById('poules-grid'); if(!grid) return;
+  grid.innerHTML = [0,1,2,3].map(function(pi){
+    var membres = DATA.eleves.filter(function(e){return e.poule===pi;});
+    var color = DATA.pouleColors[pi];
+
+    // Detect sub-groups already used in this poule
+    var sgs = {};
+    membres.forEach(function(e){ if(e.sousGroupe) sgs[e.sousGroupe]=1; });
+    var sgList = Object.keys(sgs).sort();
+
+    // Group members by sous-groupe
+    var noSG = membres.filter(function(e){return !e.sousGroupe;});
+    var bySG = {};
+    sgList.forEach(function(sg){
+      bySG[sg] = membres.filter(function(e){return e.sousGroupe===sg;});
+    });
+
+    function eleveRow(e) {
+      var opts = [0,1,2,3].map(function(k){return '<option value="'+k+'"'+(e.poule===k?' selected':'')+'>'+DATA.pouleNames[k]+'</option>';}).join('');
+      return '<div style="display:flex;align-items:center;gap:0.4rem;padding:0.35rem 0;border-bottom:1px solid var(--border);">'+
+        '<span style="flex:1;font-size:0.88rem;font-weight:600;">'+e.nom+'</span>'+
+        (e.groupe?'<span style="font-size:0.65rem;color:var(--text2);background:var(--bg3);border-radius:4px;padding:1px 5px;">'+e.groupe+'</span>':'')+
+        '<input type="text" value="'+(e.sousGroupe||'')+'" placeholder="Sous-groupe…" '+
+          'title="Sous-groupe dans la poule" '+
+          'style="width:90px;font-size:0.75rem;padding:3px 6px;background:var(--bg);border:1px solid var(--border);" '+
+          'onchange="setSousGroupe('+e.id+',this.value)">'+
+        '<select style="width:auto;font-size:0.75rem;padding:2px 4px;" onchange="moveEleve('+e.id+',parseInt(this.value))">'+opts+'</select>'+
+        '</div>';
+    }
+
+    var membresHTML = '';
+    // First: members with sub-groups, grouped
+    sgList.forEach(function(sg){
+      membresHTML += '<div style="margin:0.5rem 0 0.25rem;padding:0.25rem 0.5rem;background:var(--bg3);border-radius:6px;font-size:0.72rem;font-weight:700;color:'+color+';text-transform:uppercase;letter-spacing:0.4px;">⬡ Sous-groupe : '+sg+' <span style="color:var(--text3);">('+bySG[sg].length+')</span></div>';
+      membresHTML += bySG[sg].map(eleveRow).join('');
+    });
+    // Then: members without sub-groups
+    if (noSG.length) {
+      if (sgList.length) membresHTML += '<div style="margin:0.5rem 0 0.25rem;font-size:0.72rem;color:var(--text3);">Sans sous-groupe</div>';
+      membresHTML += noSG.map(eleveRow).join('');
+    }
+
+    return '<div class="card" style="border-top:3px solid '+color+';">'+
+      '<div class="card-title"><span style="color:'+color+';">●</span> '+DATA.pouleNames[pi]+' <span class="badge">'+membres.length+'</span></div>'+
+      (membres.length===0?'<div style="color:var(--text2);font-size:0.85rem;">Vide</div>':'')+
+      membresHTML+
+      (membres.length>0?'<div style="font-size:0.72rem;color:var(--text3);margin-top:0.5rem;">💡 Renseignez le champ "Sous-groupe" pour diviser la poule</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+function updatePouleColor(i,color){DATA.pouleColors[i]=color;save();renderPoules();}
+function updatePouleName(i,name){DATA.pouleNames[i]=name;save();renderPoules();}
+
+// ============================================================
+// KEYPAD
+// ============================================================
+var kbdState = {eleveId:null,pouleIdx:null,value:''};
+
+function openKeypad(eleveId, pouleIdx, nomEleve, nomPoule) {
+  var e = DATA.eleves.find(function(el){return el.id===eleveId;});
+  if (!e) return;
+  migrateScores(e);
+  var existing = e.scores['s'+DATA.currentSession]['vs'+pouleIdx];
+  kbdState.eleveId=eleveId; kbdState.pouleIdx=pouleIdx;
+  kbdState.value = (existing!==null&&existing!==undefined)?String(existing):'';
+  document.getElementById('keypad-label').textContent = nomEleve+' · vs '+nomPoule;
+  updateKbdDisplay();
+  var ov = document.getElementById('keypad-overlay');
+  ov.style.display='flex';
+  var panel = document.getElementById('keypad-panel');
+  panel.style.transform='translateY(100%)';
+  panel.style.transition='transform 0.25s ease';
+  requestAnimationFrame(function(){panel.style.transform='translateY(0)';});
+}
+
+function closeKeypad(e) {
+  if (e && e.target!==document.getElementById('keypad-overlay')) return;
+  document.getElementById('keypad-overlay').style.display='none';
+  document.getElementById('keypad-poules-panel').style.display='none';
+  document.getElementById('keypad-poules-panel').innerHTML='';
+  kbdState={eleveId:null,pouleIdx:null,value:''};
+  renderResultsPage(); renderClassement();
+}
+
+function updateKbdDisplay(){
+  document.getElementById('keypad-display').textContent = kbdState.value===''?'—':kbdState.value;
+}
+
+function kbdKey(k){
+  if(k==='.'&&kbdState.value.includes('.')) return;
+  if(kbdState.value.length>=6) return;
+  kbdState.value+=k; updateKbdDisplay();
+}
+
+function kbdDel(){kbdState.value=kbdState.value.slice(0,-1);updateKbdDisplay();}
+
+function kbdConfirm(){
+  var eid=kbdState.eleveId, pi=kbdState.pouleIdx, val=kbdState.value;
+  if (eid===null) return;
+  var e = DATA.eleves.find(function(el){return el.id===eid;});
+  if (!e) return;
+  migrateScores(e);
+  e.scores['s'+DATA.currentSession]['vs'+pi] = val===''?null:parseFloat(val);
+  save();
+  // Update the poule panel button display if open
+  var btn = document.querySelector('.kpsel[data-eid="'+eid+'"][data-pi="'+pi+'"]');
+  if (btn) {
+    var color = DATA.pouleColors[pi];
+    var v = val===''?'—':parseFloat(val);
+    btn.textContent = v;
+    btn.className = 'score-trigger '+(val!==''?'has-value':'empty')+' kpsel';
+    btn.style.border = '2px solid '+(val!==''?color:'var(--border)');
+    btn.style.color = val!==''?color:'var(--text3)';
+  }
+  // Student mode (poules panel visible) — close immediately
+  var panel = document.getElementById('keypad-poules-panel');
+  if (panel.style.display!=='none') {
+    document.getElementById('keypad-overlay').style.display='none';
+    panel.style.display='none';
+    panel.innerHTML='';
+    kbdState={eleveId:null,pouleIdx:null,value:''};
+    renderClassement();
+    toast('Score enregistré ✅');
+    return;
+  }
+  // Prof mode — close and refresh
+  document.getElementById('keypad-overlay').style.display='none';
+  kbdState={eleveId:null,pouleIdx:null,value:''};
+  renderResultsPage();
+}
+
+document.addEventListener('keydown',function(e){
+  if(document.getElementById('keypad-overlay').style.display==='none')return;
+  if(e.key>='0'&&e.key<='9') kbdKey(e.key);
+  else if(e.key==='.'||e.key===',') kbdKey('.');
+  else if(e.key==='Backspace') kbdDel();
+  else if(e.key==='Enter') kbdConfirm();
+  else if(e.key==='Escape'){document.getElementById('keypad-overlay').style.display='none'; document.getElementById('keypad-poules-panel').style.display='none';}
+});
+
+// ============================================================
+// IMPORT / EXPORT / RESET
+// ============================================================
+function exportData(){
+  var nom=STORE.classes[STORE.currentClasse].nom.replace(/\s+/g,'_');
+  var a=document.createElement('a');
+  a.href='data:application/json,'+encodeURIComponent(JSON.stringify(DATA,null,2));
+  a.download='eps_'+nom+'_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click(); toast('Exporté 💾');
+}
+
+function importData(){
+  var input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=function(ev){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      try{
+        var imp=JSON.parse(e.target.result);
+        STORE.classes[STORE.currentClasse].data=Object.assign(DATA_DEFAULT(),imp);
+        DATA=STORE.classes[STORE.currentClasse].data;
+        fixData(); save(); renderAll(); toast('Importé ✅');
+      }catch(err){toast('Erreur de fichier ❌');}
+    };
+    reader.readAsText(ev.target.files[0]);
+  };
+  input.click();
+}
+
+function resetEleves(){
+  if(!confirm('Supprimer tous les élèves de cette classe ?'))return;
+  DATA.eleves=[]; DATA.nextId=1; save(); renderElevesPage(); toast('Élèves supprimés');
+}
+
+function resetResultats(){
+  if(!confirm('Effacer tous les résultats de cette classe ?'))return;
+  DATA.eleves.forEach(function(e){e.scores={s1:{vs0:null,vs1:null,vs2:null,vs3:null},s2:{vs0:null,vs1:null,vs2:null,vs3:null}};});
+  save(); renderResultsPage(); toast('Résultats effacés');
+}
+
+function resetAll(){
+  if(!confirm('Réinitialiser toute la classe "'+STORE.classes[STORE.currentClasse].nom+'" ?'))return;
+  STORE.classes[STORE.currentClasse].data=DATA_DEFAULT();
+  DATA=STORE.classes[STORE.currentClasse].data;
+  save(); renderAll(); toast('Classe réinitialisée');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+var _tt=null;
+function toast(msg){
+  var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  if(_tt)clearTimeout(_tt);_tt=setTimeout(function(){el.classList.remove('show');},2800);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  renderClasseSelect();
+  renderElevesPage();
+  updateGroupeFilters();
+  syncSessionBtns();
+}
+
+init();
+</script>
+</body>
+</html>
