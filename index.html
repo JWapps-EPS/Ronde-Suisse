@@ -1,0 +1,1703 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' data:; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Referrer-Policy" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+  <title>Matchmaker EPS – Offline</title>
+
+  <style>
+    :root{
+      --background: 240 29% 5%;
+      --foreground: 214 100% 96%;
+      --card: 228 42% 11%;
+      --card-foreground: 214 100% 96%;
+      --popover: 228 42% 11%;
+      --popover-foreground: 214 100% 96%;
+      --primary: 255 84% 67%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 228 35% 18%;
+      --secondary-foreground: 214 100% 96%;
+      --muted: 228 24% 28%;
+      --muted-foreground: 220 15% 72%;
+      --destructive: 0 84% 60%;
+      --destructive-foreground: 0 0% 100%;
+      --border: 228 30% 26%;
+      --radius: 16px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: linear-gradient(180deg, hsl(var(--background)), #040612);
+      color: hsl(var(--foreground));
+    }
+    .container{ max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .hidden{ display:none !important; }
+
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .row-between{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .mt-2{ margin-top:10px; }
+    .mt-3{ margin-top:14px; }
+    .mb-2{ margin-bottom:10px; }
+    .mb-3{ margin-bottom:14px; }
+    .center{ text-align:center; }
+    .muted{ color: hsl(var(--muted-foreground)); }
+    .small{ font-size: 12px; }
+    .tight{ line-height: 1.1; }
+
+    .panel{
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 14px;
+      background: hsl(var(--card));
+      color: hsl(var(--card-foreground));
+    }
+    .card{
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 12px;
+      background: hsl(var(--popover));
+      color: hsl(var(--popover-foreground));
+    }
+
+    .input, .select, .textarea{
+      width:100%;
+      border: 1px solid hsl(var(--border));
+      background: rgba(0,0,0,.22);
+      color: hsl(var(--foreground));
+      border-radius: 14px;
+      padding: 10px 12px;
+      outline: none;
+      font-weight: 800;
+    }
+    .textarea{ min-height: 92px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus{
+      box-shadow: 0 0 0 3px rgba(124,92,255,.35);
+      border-color: rgba(124,92,255,.6);
+    }
+
+    .btn{
+      border: 1px solid hsl(var(--border));
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 950;
+      background: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+      transition: transform .06s ease, opacity .15s ease, filter .15s ease;
+      user-select:none;
+      position: relative;
+      overflow:hidden;
+      touch-action: manipulation;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{ background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+    .btn.muted{ background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+    .btn.danger{ background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+    .btn.wide{ width:100%; }
+    .btn.compact{ padding: 8px 10px; font-size: 13px; border-radius: 12px; }
+    .btn.icon{ width: 42px; height: 42px; padding:0; display:flex; align-items:center; justify-content:center; }
+    .btn.disabled{ opacity:.5; pointer-events:none; }
+
+    .holdbar{
+      position:absolute;
+      inset:0;
+      width:0%;
+      background: rgba(124,92,255,.22);
+      pointer-events:none;
+      border-radius: inherit;
+      transition: width .04s linear;
+    }
+
+    #btnBack{
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid hsl(var(--border));
+      background: hsl(var(--muted));
+      color: hsl(var(--foreground));
+      font-weight: 950;
+      cursor:pointer;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    .chip.absent{ opacity:.55; text-decoration: line-through; background: rgba(255,255,255,.03); color: hsl(var(--muted-foreground)); }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid hsl(var(--border));
+      background: rgba(255,255,255,.04);
+      font-size: 12px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .tabs{ display:flex; gap:10px; flex-wrap:wrap; }
+    .tab{
+      border: 1px solid hsl(var(--border));
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 950;
+      cursor:pointer;
+      background: rgba(255,255,255,.04);
+      color: hsl(var(--foreground));
+      user-select:none;
+    }
+    .tab.active{
+      background: rgba(124,92,255,.18);
+      border-color: rgba(124,92,255,.6);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 700px){ .grid{ grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1020px){ .grid{ grid-template-columns: 1fr 1fr 1fr; } }
+
+    .match-title{ text-align:center; font-weight: 950; margin: 2px 0 6px; }
+    .ref-line{ text-align:center; font-size: 12px; color: hsl(var(--muted-foreground)); margin-bottom: 8px; }
+    .ref-free{
+      display:inline-flex; gap:6px; align-items:center; justify-content:center;
+      font-weight: 950; font-size:12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(255,255,255,.04);
+      color: rgba(240,245,255,.88);
+    }
+
+    .score-row{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:8px;
+      margin: 8px 0 10px;
+    }
+    .score{
+      width: 48px;
+      text-align:center;
+      border-radius: 12px;
+      padding: 8px 6px;
+      border: 1px solid hsl(var(--border));
+      background: rgba(0,0,0,.24);
+      color: hsl(var(--foreground));
+      font-weight: 950;
+      outline:none;
+    }
+    .score:focus{
+      box-shadow: 0 0 0 3px rgba(124,92,255,.35);
+      border-color: rgba(124,92,255,.6);
+    }
+
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: hsl(var(--card));
+      color: hsl(var(--card-foreground));
+      border: 1px solid hsl(var(--border));
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 950;
+      box-shadow: 0 18px 55px rgba(0,0,0,.45);
+      display:none;
+      z-index: 9999;
+    }
+    .toast.show{ display:block; }
+
+    .flash{
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: hsl(var(--card));
+      color: hsl(var(--card-foreground));
+      border: 1px solid rgba(52,211,153,.55);
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-weight: 950;
+      box-shadow: 0 18px 55px rgba(0,0,0,.45);
+      display:none;
+      z-index: 9999;
+    }
+    .flash.show{ display:block; animation: flashInOut 900ms ease both; }
+    @keyframes flashInOut{
+      0%{opacity:0; transform:translateX(-50%) translateY(-10px) scale(.98)}
+      18%{opacity:1; transform:translateX(-50%) translateY(0) scale(1)}
+      80%{opacity:1; transform:translateX(-50%) translateY(0) scale(1)}
+      100%{opacity:0; transform:translateX(-50%) translateY(-10px) scale(.98)}
+    }
+
+    .match-success{
+      border-color: rgba(52,211,153,.75) !important;
+      animation: matchSuccess .42s ease both;
+    }
+    @keyframes matchSuccess{
+      0%{ transform:scale(1); filter:brightness(1); }
+      45%{ transform:scale(1.03); filter:brightness(1.15); }
+      100%{ transform:scale(1); filter:brightness(1); }
+    }
+
+    /* Ranking bar */
+    .rank-bar-bg{
+      width:100%;
+      height:6px;
+      border-radius:4px;
+      background: rgba(255,255,255,.08);
+      margin-top:6px;
+      overflow:hidden;
+    }
+    .rank-bar-fill{
+      height:100%;
+      border-radius:4px;
+      background: hsl(var(--primary));
+      transition: width .4s ease;
+    }
+    .rank-pct{
+      font-size:11px;
+      color: hsl(var(--muted-foreground));
+      margin-top:3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="row-between mb-3">
+      <div>
+        <div style="font-size:18px;font-weight:950" class="tight">Matchmaker EPS</div>
+        <div class="muted" style="font-size:13px;">offline • noms FR OK • arbitres rotatifs équitables</div>
+      </div>
+
+      <div class="row">
+        <select id="classSelect" class="select" style="width:auto;min-width:160px;"></select>
+        <button id="btnNewClass" class="btn compact">+ Classe</button>
+        <button id="btnFullscreen" class="btn compact">⛶ Plein écran</button>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <section id="pageSetup" class="panel">
+      <h2 style="margin:0 0 12px;font-size:15px;font-weight:950;">Joueurs</h2>
+
+      <div class="row" style="align-items:stretch;">
+        <input id="studentName" class="input" placeholder="Nom élève (accents, espaces, tirets OK)" />
+        <button id="btnAdd" class="btn">Ajouter</button>
+      </div>
+
+      <textarea id="bulk" class="textarea mt-2" placeholder="Ajout en masse (1 nom par ligne)"></textarea>
+
+      <div class="row mt-2">
+        <button id="btnBulk" class="btn compact">Ajouter liste</button>
+        <button id="btnReset" class="btn compact danger">Reset classe</button>
+      </div>
+
+      <div class="muted small mt-2">
+        ✅ Présence/absence : <b>1 clic</b> sur un joueur
+      </div>
+      <div id="chips" class="mt-2" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+
+      <button id="btnStart" class="btn primary wide mt-2">Lancer la partie</button>
+    </section>
+
+    <!-- Session -->
+    <section id="pageSession" class="panel hidden mt-3">
+      <div class="row mb-3">
+        <button id="btnBack" class="btn compact">
+          <div class="holdbar" id="backHoldBar"></div>
+          ← Joueurs
+        </button>
+
+        <button id="btnExport" class="btn compact">Export CSV</button>
+        <button id="toggleScores" class="btn compact"></button>
+
+        <div class="badge">Terrains : <span id="courtsLabel"></span></div>
+        <button id="btnGenerateRound" class="btn compact disabled">Générer les matchs</button>
+      </div>
+
+      <div class="tabs mb-3">
+        <div class="tab active" data-tab="matches">Matchs</div>
+        <div class="tab" data-tab="ranking">Classement</div>
+        <div class="tab" data-tab="history">Historique</div>
+      </div>
+
+      <div id="viewMatches">
+        <div id="roundInfo" class="muted" style="margin-bottom:10px;font-size:13px;"></div>
+        <div id="matches" class="grid"></div>
+        <div id="noMatches" class="muted hidden" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+
+      <div id="viewRanking" class="hidden">
+        <div id="rankingList"></div>
+      </div>
+
+      <div id="viewHistory" class="hidden">
+        <div class="card mb-2" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <span style="font-weight:950;color:rgba(234,240,255,.85)">Joueur</span>
+          <select id="historyPlayerFilter" class="select" style="width:auto;min-width:160px;"></select>
+
+          <span style="font-weight:950;color:rgba(234,240,255,.85)">Tour</span>
+          <select id="historyTourFilter" class="select" style="width:auto;min-width:140px;"></select>
+
+          <button id="btnHistoryClear" class="btn compact">Tous</button>
+        </div>
+
+        <div id="historyList"></div>
+        <div id="noHistory" class="muted hidden" style="margin-top:10px;font-size:13px;">Aucun historique pour le moment.</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="flash" class="flash"></div>
+
+<!-- Modal modifier/supprimer match -->
+<div id="matchModal" style="
+  display:none;
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+">
+  <div style="
+    background:hsl(228,42%,11%);
+    border:1px solid hsl(228,30%,26%);
+    border-radius:20px;
+    padding:22px 20px;
+    max-width:440px;width:calc(100% - 32px);
+    box-shadow:0 24px 60px rgba(0,0,0,.6);
+  ">
+    <div id="modalTitle" style="font-weight:950;font-size:15px;margin-bottom:4px;text-align:center;"></div>
+    <div id="modalRefLine" style="font-size:12px;color:hsl(220,15%,72%);margin-bottom:14px;text-align:center;"></div>
+
+    <!-- Mode SANS score : boutons vainqueur -->
+    <div id="modalNoScore">
+      <div style="font-size:12px;color:hsl(220,15%,72%);text-align:center;margin-bottom:10px;">Sélectionner le vainqueur</div>
+      <div style="display:flex;gap:10px;">
+        <button id="modalBtnWinA" class="btn primary" style="flex:1;border-radius:18px;padding:14px 10px;font-size:14px;"></button>
+        <button id="modalBtnWinB" class="btn" style="flex:1;border-radius:18px;padding:14px 10px;font-size:14px;"></button>
+      </div>
+    </div>
+
+    <!-- Mode AVEC score -->
+    <div id="modalWithScore" style="display:none;">
+      <div style="font-size:12px;color:hsl(220,15%,72%);text-align:center;margin-bottom:10px;">Modifier les scores</div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px;">
+        <span id="modalScoreLabelA" style="font-weight:950;font-size:13px;flex:1;text-align:right;"></span>
+        <input id="modalScoreA" type="text" inputmode="numeric" maxlength="2"
+          style="width:52px;text-align:center;border:1px solid hsl(228,30%,26%);background:rgba(0,0,0,.3);
+          color:hsl(214,100%,96%);border-radius:10px;padding:8px 6px;font-weight:950;outline:none;font-size:16px;" placeholder="0"/>
+        <span style="font-weight:950;opacity:.6;">-</span>
+        <input id="modalScoreB" type="text" inputmode="numeric" maxlength="2"
+          style="width:52px;text-align:center;border:1px solid hsl(228,30%,26%);background:rgba(0,0,0,.3);
+          color:hsl(214,100%,96%);border-radius:10px;padding:8px 6px;font-weight:950;outline:none;font-size:16px;" placeholder="0"/>
+        <span id="modalScoreLabelB" style="font-weight:950;font-size:13px;flex:1;text-align:left;"></span>
+      </div>
+      <div id="modalScoreHint" style="font-size:11px;color:hsl(220,15%,72%);text-align:center;margin-bottom:10px;">Saisis 2 scores différents (0–99)</div>
+      <button id="modalBtnSave" class="btn wide disabled" style="margin-bottom:4px;">💾 Enregistrer</button>
+    </div>
+
+    <div style="border-top:1px solid hsl(228,30%,26%);margin:14px 0 12px;"></div>
+    <button id="modalBtnDelete" class="btn danger wide" style="margin-bottom:10px;">🗑️ Supprimer ce match</button>
+    <button id="modalBtnCancel" class="btn wide">Annuler</button>
+  </div>
+</div>
+
+<!-- Bannière RGPD -->
+<div id="rgpdBanner" style="
+  display:none;
+  position:fixed;inset:0;z-index:20000;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+">
+  <div style="
+    background:hsl(228,42%,11%);
+    border:1px solid rgba(124,92,255,.5);
+    border-radius:20px;
+    padding:24px 20px;
+    max-width:480px;width:calc(100% - 32px);
+    box-shadow:0 24px 60px rgba(0,0,0,.7);
+  ">
+    <div style="font-weight:950;font-size:16px;margin-bottom:10px;">🔒 Information vie privée</div>
+    <div style="font-size:13px;color:hsl(220,15%,80%);line-height:1.6;margin-bottom:16px;">
+      Cette application stocke <strong>localement sur cet appareil</strong> les noms et résultats des élèves (données nominatives de mineurs).<br><br>
+      Ces données ne sont <strong>jamais envoyées sur internet</strong>.<br><br>
+      ⚠️ <strong>Sur un appareil partagé</strong> (salle informatique, tablette commune), pensez à utiliser le bouton <em>«&nbsp;Reset classe&nbsp;»</em> en fin de séance pour effacer les données.<br><br>
+      Conformément au <strong>RGPD</strong>, vous êtes responsable du traitement de ces données en tant qu'enseignant(e).
+    </div>
+    <button id="rgpdOk" class="btn primary wide">J'ai compris — Continuer</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STORAGE / HELPERS
+========================================================= */
+const GLOBAL_KEY = "matchmaker_eps_offline_v6_refs_rotation";
+const $ = (s) => document.querySelector(s);
+const uid = () => {
+  if(typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+  const arr = new Uint32Array(4);
+  crypto.getRandomValues(arr);
+  return arr.reduce((a,v) => a + v.toString(16).padStart(8,"0"), "");
+};
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove("show"), 1500);
+}
+function flash(msg){
+  const f = $("#flash");
+  f.textContent = msg;
+  f.classList.add("show");
+  clearTimeout(flash._t);
+  flash._t = setTimeout(()=>f.classList.remove("show"), 950);
+}
+
+/* =========================================================
+   NAME VALIDATION (FR friendly)
+========================================================= */
+const MAX_NAME_LEN = 32;
+const NAME_RE = /^[\p{L}\p{M}0-9 \-'']+$/u;
+
+function normalizeName(raw){
+  let s = String(raw ?? "");
+  s = s.replace(/\s+/g, " ").trim();
+  s = s.replace(/-+/g, "-");
+  s = s.replace(/['']/g, "'");
+  return s;
+}
+function isValidName(name){
+  if(!name) return false;
+  if(name.length > MAX_NAME_LEN) return false;
+  if(!NAME_RE.test(name)) return false;
+  if(/ {2,}/.test(name)) return false;
+  if(/-{2,}/.test(name)) return false;
+  if(name.startsWith("-") || name.endsWith("-")) return false;
+  if(name.startsWith("'") || name.endsWith("'")) return false;
+  return true;
+}
+
+function parseScore(v){
+  if(v === "" || v == null) return null;
+  const s = String(v).trim();
+  if(!/^\d{1,2}$/.test(s)) return null;
+  const n = Number(s);
+  if(!Number.isFinite(n) || n < 0 || n > 99) return null;
+  return n;
+}
+function safeCsvField(v){
+  return String(v ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/;/g, ",")
+    .trim();
+}
+
+/* =========================================================
+   Long-press helper (2s) – back button only
+========================================================= */
+function attachLongPressWithBar(el, barEl, onLongPress, ms=2000){
+  let timer=null, start=0, holding=false;
+
+  const clear=()=>{
+    if(timer){ clearTimeout(timer); timer=null; }
+    holding=false;
+    if(barEl) barEl.style.width="0%";
+  };
+
+  const tick=()=>{
+    if(!holding) return;
+    const p=Math.min(1,(Date.now()-start)/ms);
+    if(barEl) barEl.style.width=(p*100).toFixed(0)+"%";
+    requestAnimationFrame(tick);
+  };
+
+  const down=(e)=>{
+    e.preventDefault();
+    clear();
+    holding=true;
+    start=Date.now();
+    requestAnimationFrame(tick);
+    timer=setTimeout(()=>{
+      clear();
+      onLongPress();
+    },ms);
+  };
+
+  const up=()=>clear();
+
+  el.addEventListener("pointerdown", down, {passive:false});
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("pointerleave", up);
+  el.addEventListener("contextmenu", (e)=>e.preventDefault());
+  el.addEventListener("selectstart", (e)=>e.preventDefault());
+  el.addEventListener("dragstart", (e)=>e.preventDefault());
+  el.addEventListener("click", (e)=>e.preventDefault());
+}
+
+/* =========================================================
+   State
+========================================================= */
+let classesStore = {};
+let currentClassId = null;
+
+const emptyState = () => ({
+  view: "setup",
+  tour: 1,
+  courts: 4,
+  showScores: true,
+  historyPlayerFilter: "ALL",
+  historyTourFilter: "ALL",
+  students: [],
+  matches: [],
+  playedPairs: {},
+  matchLog: [],
+  lastRoundPlayed: [],
+  // NEW: tracks how many times each student has been referee
+  refCount: {}
+});
+
+let state = emptyState();
+
+function saveClasses(){ localStorage.setItem(GLOBAL_KEY, JSON.stringify(classesStore)); }
+function loadClasses(){
+  try{ classesStore = JSON.parse(localStorage.getItem(GLOBAL_KEY) || "{}"); }
+  catch{ classesStore = {}; }
+}
+function saveCurrentClass(){
+  if(!currentClassId) return;
+  classesStore[currentClassId].state = JSON.parse(JSON.stringify(state));
+  saveClasses();
+}
+function refreshClassSelector(){
+  const sel = $("#classSelect");
+  sel.textContent = "";
+  for(const id in classesStore){
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = classesStore[id].name;
+    sel.appendChild(opt);
+  }
+  if(currentClassId) sel.value = currentClassId;
+}
+function createClass(name){
+  const id = uid();
+  classesStore[id] = { name, state: emptyState() };
+  currentClassId = id;
+  saveClasses();
+  loadClass(id);
+  refreshClassSelector();
+}
+function loadClass(id){
+  if(!classesStore[id]) return;
+  state = JSON.parse(JSON.stringify(classesStore[id].state));
+  currentClassId = id;
+
+  if(!Number.isFinite(state.courts) || state.courts < 1) state.courts = 4;
+  if(!state.lastRoundPlayed) state.lastRoundPlayed = [];
+  if(!state.students) state.students = [];
+  if(!state.matches) state.matches = [];
+  if(!state.matchLog) state.matchLog = [];
+  if(!state.playedPairs) state.playedPairs = {};
+  if(!state.historyTourFilter) state.historyTourFilter = "ALL";
+  if(!state.refCount) state.refCount = {};
+
+  state.students.forEach(s=>{
+    if(typeof s.active !== "boolean") s.active = true;
+    if(!Number.isFinite(s.wins)) s.wins = 0;
+    if(!Number.isFinite(s.played)) s.played = 0;
+    s.name = normalizeName(s.name);
+    if(!isValidName(s.name)) s.name = "ELEVE " + (Math.floor(Math.random()*900)+100);
+  });
+
+  state.matchLog.forEach(m=>{ if(!m.id) m.id = uid(); });
+
+  recomputeFromHistory(false);
+  renderAll();
+}
+
+/* init */
+loadClasses();
+if(Object.keys(classesStore).length === 0) createClass("Classe1");
+else{
+  currentClassId = Object.keys(classesStore)[0];
+  loadClass(currentClassId);
+}
+refreshClassSelector();
+
+/* Fullscreen */
+$("#btnFullscreen").onclick = async () => {
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch{
+    toast("Plein écran non autorisé");
+  }
+};
+
+/* Classes UI */
+$("#btnNewClass").onclick = () => {
+  const name = prompt("Nom de la classe ?");
+  if(!name) return;
+  createClass(String(name).trim().slice(0,40) || "Classe");
+};
+$("#classSelect").onchange = (e) => { loadClass(e.target.value); toast("Classe chargée"); };
+$("#btnReset").onclick = () => {
+  if(!confirm("Reset cette classe ? (joueurs + matchs + historique)")) return;
+  classesStore[currentClassId].state = emptyState();
+  saveClasses();
+  loadClass(currentClassId);
+  toast("Classe réinitialisée");
+};
+
+/* Students */
+function addStudent(rawName){
+  const name = normalizeName(rawName);
+  if(!isValidName(name)){
+    toast("Nom invalide (lettres, accents, espaces, tirets OK)");
+    return;
+  }
+  if(state.students.some(s => s.name.toLocaleLowerCase() === name.toLocaleLowerCase())){
+    toast("Déjà présent");
+    return;
+  }
+  state.students.push({ id: uid(), name, wins:0, played:0, active:true });
+  saveCurrentClass();
+  renderSetup();
+}
+function toggleActive(id){
+  const s = state.students.find(x=>x.id===id);
+  if(!s) return;
+  s.active = !s.active;
+  if(!s.active){
+    state.matches = state.matches.filter(m => m.a !== id && m.b !== id);
+  }
+  saveCurrentClass();
+  renderSetup();
+  toast(s.active ? `${s.name}: présent` : `${s.name}: absent`);
+  if(state.view==="session") renderAll();
+}
+
+$("#btnAdd").onclick = () => { addStudent($("#studentName").value); $("#studentName").value=""; $("#studentName").focus(); };
+$("#studentName").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); $("#btnAdd").click(); }});
+$("#btnBulk").onclick = () => {
+  const lines = String($("#bulk").value || "").split("\n");
+  let added=0, rejected=0;
+  for(const line of lines){
+    const name = normalizeName(line);
+    if(!name) continue;
+    if(isValidName(name) && !state.students.some(s=>s.name.toLocaleLowerCase()===name.toLocaleLowerCase())){
+      state.students.push({ id: uid(), name, wins:0, played:0, active:true }); added++;
+    }else rejected++;
+  }
+  $("#bulk").value="";
+  saveCurrentClass();
+  renderSetup();
+  toast(added ? `Ajoutés: ${added}` : "Aucun ajouté");
+  if(rejected) toast(`Rejetés: ${rejected}`);
+};
+
+/* =========================================================
+   Recompute (from history)
+========================================================= */
+function recomputeFromHistory(save=true){
+  for(const s of state.students){ s.wins=0; s.played=0; }
+  state.playedPairs = {};
+  state.refCount = {};
+
+  const ensureArr = (id) => { if(!state.playedPairs[id]) state.playedPairs[id] = []; };
+  const markPlayed = (a,b) => {
+    ensureArr(a); ensureArr(b);
+    if(!state.playedPairs[a].includes(b)) state.playedPairs[a].push(b);
+    if(!state.playedPairs[b].includes(a)) state.playedPairs[b].push(a);
+  };
+
+  const ordered = state.matchLog.slice().sort((x,y)=>String(x.date||"").localeCompare(String(y.date||"")));
+  for(const m of ordered){
+    const A = state.students.find(s=>s.id===m.aId);
+    const B = state.students.find(s=>s.id===m.bId);
+    const W = state.students.find(s=>s.id===m.winnerId);
+    if(!A || !B || !W) continue;
+    A.played++; B.played++; W.wins++;
+    markPlayed(A.id, B.id);
+    // recount refereeing
+    if(m.refId){
+      state.refCount[m.refId] = (state.refCount[m.refId] || 0) + 1;
+    }
+  }
+
+  if(save) saveCurrentClass();
+}
+
+/* =========================================================
+   WIN RATE helper
+========================================================= */
+function winRate(s){
+  if(!s.played) return 0;
+  return s.wins / s.played;
+}
+
+/* =========================================================
+   MATCHMAKING — règles définitives
+
+   PRIORITÉ 1 — Remplir tous les terrains disponibles.
+   PRIORITÉ 2 — Chaque joueur joue le même nombre de matchs.
+     → On travaille toujours d'abord avec les joueurs ayant
+       joué le minimum (minPlayed). Si un terrain reste vide
+       faute de paires, on descend vers minPlayed+1, etc.
+   PRIORITÉ 3 — Même nombre de victoires.
+     → Au sein d'un niveau played, on groupe par wins et on
+       apparie uniquement les joueurs du même groupe wins.
+   EXCEPTION — Joueur isolé dans son groupe wins :
+     → Si après avoir formé toutes les paires possibles il
+       reste UN joueur sans adversaire au même wins, il peut
+       jouer contre le joueur disponible le plus proche en
+       wins (|Δwins|=1 d'abord, puis 2…).
+     → Cette exception ne s'applique QUE si aucune autre
+       paire same-wins n'est possible pour lui.
+
+   ARBITRES — rotation stricte :
+     Parmi les joueurs NON engagés dans un match ce tour,
+     on trie par (refCount asc, played asc, nom asc) et on
+     affecte un arbitre différent à chaque terrain.
+     → Tout le monde arbitre le même nombre de fois possible.
+========================================================= */
+function hasPlayed(a,b){ return (state.playedPairs[a]||[]).includes(b); }
+
+function buildRoundMatches(){
+  const present = state.students.filter(s=>s.active);
+  if(present.length < 2) return { matches:[], referees:[] };
+
+  const maxMatches = Math.max(1, Math.min(50, Number(state.courts) || 1));
+  const usedPlayers = new Set();
+  const matches = [];
+
+  // Joueurs qui ont joué le tour précédent (ils ont "joué" last round)
+  // Ceux qui NE sont PAS dans lastRoundPlayed ont été sur le banc.
+  const playedLastRound = new Set(state.lastRoundPlayed || []);
+  // Un joueur est "sur le banc depuis 1 tour" si present && pas dans lastRoundPlayed
+  // ET si lastRoundPlayed n'est pas vide (pas le tout premier tour)
+  const firstRound = playedLastRound.size === 0;
+  const waitedLastTurn = new Set(
+    firstRound ? [] : present.map(s=>s.id).filter(id => !playedLastRound.has(id))
+  );
+
+  // ── Helpers ────────────────────────────────────────────────
+
+  // Meilleure paire inédite dans un tableau d'ids (filtre usedPlayers)
+  function bestPair(ids){
+    const free = ids.filter(id => !usedPlayers.has(id));
+    if(free.length < 2) return null;
+    for(let i=0;i<free.length;i++)
+      for(let j=i+1;j<free.length;j++)
+        if(!hasPlayed(free[i],free[j])) return [free[i],free[j]];
+    return [free[0], free[1]];
+  }
+
+  // Pour un joueur isolé aS, adversaire le plus proche en wins dans pool
+  function closestOpponent(aS, pool){
+    const free = pool.filter(id => !usedPlayers.has(id) && id !== aS.id);
+    if(!free.length) return null;
+    free.sort((bId,cId)=>{
+      const B=present.find(s=>s.id===bId), C=present.find(s=>s.id===cId);
+      const db=Math.abs(aS.wins-B.wins), dc=Math.abs(aS.wins-C.wins);
+      if(db!==dc) return db-dc;
+      // préférer inédit
+      const pb=hasPlayed(aS.id,bId)?1:0, pc=hasPlayed(aS.id,cId)?1:0;
+      if(pb!==pc) return pb-pc;
+      return B.name.localeCompare(C.name,"fr");
+    });
+    return free[0];
+  }
+
+  // ── Construction du pool ordonné ───────────────────────────
+  // Tri des joueurs disponibles :
+  //   1. Ceux qui ont attendu le tour précédent EN PREMIER (waited=0 < waited=1)
+  //      → ils ne peuvent pas attendre deux tours de suite
+  //   2. Parmi égaux : played asc (le moins de matchs joués)
+  //   3. Parmi égaux : wins asc
+  //   4. Nom asc
+  function sortedPool(){
+    return present
+      .filter(s => !usedPlayers.has(s.id))
+      .sort((a,b)=>{
+        const wa = waitedLastTurn.has(a.id) ? 0 : 1; // 0 = prioritaire (a attendu)
+        const wb = waitedLastTurn.has(b.id) ? 0 : 1;
+        if(wa !== wb) return wa - wb;
+        if(a.played !== b.played) return a.played - b.played;
+        if(a.wins   !== b.wins)   return a.wins   - b.wins;
+        return a.name.localeCompare(b.name,"fr");
+      });
+  }
+
+  // ── Boucle principale ──────────────────────────────────────
+  // Pour chaque terrain à remplir :
+  //   - Prendre le joueur le plus prioritaire (waited > played > wins)
+  //   - Chercher son meilleur adversaire :
+  //       Passe A : même waited + même wins (idéal)
+  //       Passe B : même played + même wins (normal)
+  //       Passe C : même wins, quelconque played (si pas mieux)
+  //       Passe D : wins le plus proche (joueur isolé dans son niveau)
+  //   - Si toujours rien : premier dispo quelle que soit la règle
+
+  let safety = 5000;
+  while(matches.length < maxMatches && safety-- > 0){
+    const pool = sortedPool();
+    if(pool.length < 2) break;
+
+    const aS = pool[0];
+
+    // Candidats adversaires (tous sauf aS lui-même)
+    const others = pool.slice(1);
+
+    // Fonction de score adversaire (plus bas = meilleur)
+    //   waited mismatch  : +0 si même statut waited, +500 sinon
+    //   played mismatch  : +100 par match d'écart
+    //   wins mismatch    : +1 par victoire d'écart
+    //   déjà joué        : +10000
+    function oppScore(bS){
+      const waitMis  = (waitedLastTurn.has(aS.id) !== waitedLastTurn.has(bS.id)) ? 500 : 0;
+      const playedD  = Math.abs(aS.played - bS.played) * 100;
+      const winsD    = Math.abs(aS.wins   - bS.wins);
+      const already  = hasPlayed(aS.id, bS.id) ? 10000 : 0;
+      return waitMis + playedD + winsD + already;
+    }
+
+    others.sort((b,c) => oppScore(b) - oppScore(c) || b.name.localeCompare(c.name,"fr"));
+    const bS = others[0];
+    if(!bS) break;
+
+    usedPlayers.add(aS.id);
+    usedPlayers.add(bS.id);
+    matches.push({
+      id: uid(),
+      a: aS.id,
+      b: bS.id,
+      createdAtTour: state.tour,
+      referees: [],
+      _diffPlayed: Math.abs(aS.played - bS.played),
+      _diffWins:   Math.abs(aS.wins   - bS.wins),
+      _waited: waitedLastTurn.has(aS.id) || waitedLastTurn.has(bS.id)
+    });
+  }
+
+  const refs = present.filter(s => !usedPlayers.has(s.id)).map(s=>s.id);
+  return { matches, referees: refs };
+}
+function assignRefereesToMatches(matches, referees){
+  // Rotation stricte : trier par (refCount asc, played asc, nom asc)
+  // → celui qui a le moins arbitré arbitre en premier
+  // → à égalité, celui qui a joué le moins de matchs (plus disponible)
+  const sorted = [...referees].sort((a,b)=>{
+    const ca = state.refCount[a]||0, cb = state.refCount[b]||0;
+    if(ca!==cb) return ca-cb;
+    const A=state.students.find(s=>s.id===a);
+    const B=state.students.find(s=>s.id===b);
+    if((A?.played||0)!==(B?.played||0)) return (A?.played||0)-(B?.played||0);
+    return (nameOf(a)||"").localeCompare(nameOf(b)||"","fr");
+  });
+
+  const usedRefs = new Set();
+  for(const match of matches){
+    // Chercher le prochain arbitre non encore utilisé ce tour
+    const idx = sorted.findIndex(rid => !usedRefs.has(rid));
+    if(idx !== -1){
+      match.referees = [sorted[idx]];
+      usedRefs.add(sorted[idx]);
+    }else{
+      match.referees = []; // arbitrage libre si plus aucun arbitre dispo
+    }
+  }
+}
+function askCourts(){
+  const raw = prompt("Combien de terrains sont disponibles ?", String(state.courts || 4));
+  if(raw === null) return null;
+  const n = Number(String(raw).trim());
+  if(!Number.isFinite(n) || n < 1 || n > 50){
+    toast("Nombre de terrains invalide (1 à 50)");
+    return null;
+  }
+  return Math.floor(n);
+}
+function nameOf(id){ return state.students.find(s=>s.id===id)?.name || "??"; }
+
+function generateCurrentTourMatches(){
+  state.matches = [];
+  const { matches, referees } = buildRoundMatches();
+  assignRefereesToMatches(matches, referees);
+  state.matches = matches;
+
+  const roundPlayers = new Set();
+  for(const m of matches){ roundPlayers.add(m.a); roundPlayers.add(m.b); }
+  state.lastRoundPlayed = [...roundPlayers];
+
+  saveCurrentClass();
+  renderAll();
+  flash(state.matches.length ? `🎯 Tour ${state.tour} : ${state.matches.length} match(s)` : "⚠️ Aucun match possible");
+}
+
+/* =========================================================
+   Start / next round
+========================================================= */
+$("#btnStart").onclick = () => {
+  const activeCount = state.students.filter(s=>s.active).length;
+  if(activeCount < 2){ toast("Il faut au moins 2 élèves présents"); return; }
+
+  const courts = askCourts();
+  if(courts == null) return;
+
+  state.courts = courts;
+  state.view = "session";
+  state.tour = 1;
+  state.lastRoundPlayed = [];
+  generateCurrentTourMatches();
+};
+
+$("#btnGenerateRound").onclick = () => {
+  if(state.matches.length > 0) return;
+  const activeCount = state.students.filter(s=>s.active).length;
+  if(activeCount < 2){ toast("Il faut au moins 2 élèves présents"); return; }
+  state.tour += 1;
+  generateCurrentTourMatches();
+};
+
+/* =========================================================
+   Back button = long press 2s
+========================================================= */
+function enableBackLongPress(){
+  const btn = $("#btnBack");
+  const bar = $("#backHoldBar");
+  attachLongPressWithBar(btn, bar, ()=>{
+    state.view="setup";
+    saveCurrentClass();
+    renderAll();
+    flash("↩ Retour joueurs");
+  }, 2000);
+}
+$("#btnBack").addEventListener("contextmenu", (e)=>e.preventDefault());
+
+/* =========================================================
+   Undo -> reinsert match
+========================================================= */
+function getUsedRefsSet(){
+  const used = new Set();
+  for(const m of state.matches){
+    if(m.referees && m.referees.length) used.add(m.referees[0]);
+  }
+  return used;
+}
+function canInsertMatch(aId, bId){
+  if(aId === bId) return false;
+  const A = state.students.find(s=>s.id===aId);
+  const B = state.students.find(s=>s.id===bId);
+  if(!A || !B) return false;
+  if(!A.active || !B.active) return false;
+  const busy = new Set();
+  for(const m of state.matches){ busy.add(m.a); busy.add(m.b); }
+  if(busy.has(aId) || busy.has(bId)) return false;
+  return true;
+}
+function pickRefereeFor(aId, bId){
+  const present = state.students.filter(s=>s.active).map(s=>s.id);
+  const busy = new Set([aId,bId]);
+  for(const m of state.matches){ busy.add(m.a); busy.add(m.b); }
+
+  const usedRefs = getUsedRefsSet();
+  // Sort by refCount asc for fairness
+  const candidates = present
+    .filter(id => !busy.has(id) && !usedRefs.has(id))
+    .sort((a,b)=>{
+      const ca = state.refCount[a]||0, cb = state.refCount[b]||0;
+      if(ca!==cb) return ca-cb;
+      return (nameOf(a)||"").localeCompare(nameOf(b)||"","fr");
+    });
+  return candidates[0] || null;
+}
+
+function finishMatch(m, winnerId, scoreA, scoreB){
+  const A=state.students.find(s=>s.id===m.a);
+  const B=state.students.find(s=>s.id===m.b);
+  if(!A||!B) return;
+
+  const W = winnerId===A.id ? A : B;
+  const L = winnerId===A.id ? B : A;
+
+  W.wins++; W.played++;
+  L.played++;
+
+  state.playedPairs[A.id] = state.playedPairs[A.id] || [];
+  state.playedPairs[B.id] = state.playedPairs[B.id] || [];
+  if(!state.playedPairs[A.id].includes(B.id)) state.playedPairs[A.id].push(B.id);
+  if(!state.playedPairs[B.id].includes(A.id)) state.playedPairs[B.id].push(A.id);
+
+  // Update refCount for this match's referee
+  const refId = (m.referees && m.referees.length) ? m.referees[0] : null;
+  if(refId){
+    state.refCount[refId] = (state.refCount[refId] || 0) + 1;
+  }
+
+  state.matchLog.push({
+    id: uid(),
+    tour: state.tour,
+    aId: A.id,
+    bId: B.id,
+    winnerId: W.id,
+    refId: refId,
+    scoreA, scoreB,
+    date: new Date().toISOString()
+  });
+
+  state.matches = state.matches.filter(x=>x.id!==m.id);
+
+  saveCurrentClass();
+  renderAll();
+
+  toast(`Validé: ${W.name}`);
+  flash(`✅ Match enregistré: ${W.name}`);
+}
+
+/* =========================================================
+   Modal modifier / supprimer un match de l'historique
+========================================================= */
+let _modalMatchId = null;
+
+function openMatchModal(matchId){
+  const entry = state.matchLog.find(m=>m.id===matchId);
+  if(!entry) return;
+  _modalMatchId = matchId;
+
+  const A = nameOf(entry.aId);
+  const B = nameOf(entry.bId);
+  const W = nameOf(entry.winnerId);
+  const hasScore = entry.scoreA != null && entry.scoreB != null;
+  const refName  = entry.refId ? nameOf(entry.refId) : null;
+
+  $("#modalTitle").textContent = `${A} vs ${B} — Tour ${entry.tour}`;
+  $("#modalRefLine").textContent = (refName ? `Arbitre : ${refName} • ` : "")
+    + `Vainqueur actuel : ${W}` + (hasScore ? ` (${entry.scoreA}-${entry.scoreB})` : "");
+
+  if(state.showScores){
+    // Mode avec scores
+    $("#modalNoScore").style.display    = "none";
+    $("#modalWithScore").style.display  = "block";
+    $("#modalScoreLabelA").textContent  = A;
+    $("#modalScoreLabelB").textContent  = B;
+    $("#modalScoreA").value = hasScore ? String(entry.scoreA) : "";
+    $("#modalScoreB").value = hasScore ? String(entry.scoreB) : "";
+    updateModalSaveBtn();
+  } else {
+    // Mode sans score : boutons vainqueur
+    $("#modalNoScore").style.display   = "block";
+    $("#modalWithScore").style.display = "none";
+    const btnA = $("#modalBtnWinA");
+    const btnB = $("#modalBtnWinB");
+    btnA.textContent = "🏅 " + A;
+    btnB.textContent = "🏅 " + B;
+    btnA.className = "btn" + (entry.winnerId===entry.aId ? " primary" : "");
+    btnB.className = "btn" + (entry.winnerId===entry.bId ? " primary" : "");
+    btnA.style.cssText = "flex:1;border-radius:18px;padding:14px 10px;font-size:14px;";
+    btnB.style.cssText = "flex:1;border-radius:18px;padding:14px 10px;font-size:14px;";
+  }
+
+  $("#matchModal").style.display = "flex";
+}
+
+function updateModalSaveBtn(){
+  const sA = parseScore($("#modalScoreA").value);
+  const sB = parseScore($("#modalScoreB").value);
+  const ok = sA != null && sB != null && sA !== sB;
+  const btn = $("#modalBtnSave");
+  btn.classList.toggle("disabled", !ok);
+  btn.classList.toggle("primary",   ok);
+}
+
+function closeMatchModal(){
+  $("#matchModal").style.display = "none";
+  _modalMatchId = null;
+}
+
+function doWinNoScore(winnerId){
+  if(!_modalMatchId) return;
+  const idx = state.matchLog.findIndex(m=>m.id===_modalMatchId);
+  if(idx===-1) return;
+  state.matchLog[idx].winnerId = winnerId;
+  state.matchLog[idx].scoreA   = null;
+  state.matchLog[idx].scoreB   = null;
+  recomputeFromHistory(false);
+  saveCurrentClass();
+  renderAll();
+  closeMatchModal();
+  flash(`✏️ Vainqueur modifié : ${nameOf(winnerId)}`);
+}
+
+function doEditMatch(){
+  if(!_modalMatchId) return;
+  const idx = state.matchLog.findIndex(m=>m.id===_modalMatchId);
+  if(idx===-1) return;
+  const entry = state.matchLog[idx];
+  const sA = parseScore($("#modalScoreA").value);
+  const sB = parseScore($("#modalScoreB").value);
+  if(sA == null || sB == null || sA === sB){
+    toast("Scores invalides (deux valeurs différentes entre 0 et 99)");
+    return;
+  }
+  const newWinnerId = sA > sB ? entry.aId : entry.bId;
+  entry.scoreA   = sA;
+  entry.scoreB   = sB;
+  entry.winnerId = newWinnerId;
+  recomputeFromHistory(false);
+  saveCurrentClass();
+  renderAll();
+  closeMatchModal();
+  flash(`✏️ Match modifié : ${nameOf(newWinnerId)} gagne ${sA}-${sB}`);
+}
+
+function doDeleteMatch(){
+  if(!_modalMatchId) return;
+  const idx = state.matchLog.findIndex(m=>m.id===_modalMatchId);
+  if(idx===-1) return;
+  state.matchLog.splice(idx,1);
+  recomputeFromHistory(false);
+  saveCurrentClass();
+  renderAll();
+  closeMatchModal();
+  flash("🗑️ Match supprimé");
+}
+
+function undoMatch(matchId){ openMatchModal(matchId); }
+
+
+/* =========================================================
+   Score toggle
+========================================================= */
+function refreshScoresToggle(){
+  const b=$("#toggleScores");
+  if(state.showScores){
+    b.className="btn compact primary";
+    b.textContent="Scores: ON";
+  }else{
+    b.className="btn compact muted";
+    b.textContent="Scores: OFF";
+  }
+}
+$("#toggleScores").onclick=()=>{
+  state.showScores=!state.showScores;
+  refreshScoresToggle();
+  saveCurrentClass();
+  renderAll();
+  toast(state.showScores ? "Mode scores" : "Mode sans score");
+};
+
+/* =========================================================
+   Tabs
+========================================================= */
+function setTab(tab){
+  document.querySelectorAll(".tab").forEach(el=>{
+    el.classList.toggle("active", el.getAttribute("data-tab")===tab);
+  });
+  $("#viewMatches").classList.toggle("hidden", tab!=="matches");
+  $("#viewRanking").classList.toggle("hidden", tab!=="ranking");
+  $("#viewHistory").classList.toggle("hidden", tab!=="history");
+  if(tab==="history") renderHistory();
+}
+document.querySelectorAll(".tab").forEach(el=>{
+  el.addEventListener("click", ()=> setTab(el.getAttribute("data-tab")));
+});
+
+/* =========================================================
+   Rendering
+========================================================= */
+function renderSetup(){
+  const box=$("#chips");
+  box.textContent="";
+  const sorted = state.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+
+  if(sorted.length===0){
+    const d=document.createElement("div");
+    d.className="muted";
+    d.style.fontSize="13px";
+    d.textContent="Aucun joueur pour l'instant.";
+    box.appendChild(d);
+    return;
+  }
+
+  for(const s of sorted){
+    const chip=document.createElement("button");
+    chip.type="button";
+    chip.className="chip" + (s.active ? "" : " absent");
+    chip.textContent = s.active ? s.name : `${s.name} (absent)`;
+    chip.addEventListener("click", ()=> toggleActive(s.id));
+    box.appendChild(chip);
+  }
+}
+
+function refreshGenerateButton(){
+  const btn=$("#btnGenerateRound");
+  const can = (state.view==="session" && state.matches.length===0 && state.students.filter(s=>s.active).length>=2);
+  btn.classList.toggle("disabled", !can);
+}
+
+function renderMatches(){
+  $("#courtsLabel").textContent = String(state.courts || 1);
+  $("#roundInfo").textContent = `Tour ${state.tour} • Matchs affichés : ${state.matches.length}/${state.courts}`;
+
+  const grid=$("#matches");
+  grid.textContent="";
+
+  const no=$("#noMatches");
+  if(state.matches.length===0){
+    no.classList.remove("hidden");
+    no.textContent="Tous les matchs sont terminés. Clique « Générer les matchs » pour le tour suivant.";
+  }else{
+    no.classList.add("hidden");
+  }
+
+  for(const m of state.matches){
+    const A=state.students.find(s=>s.id===m.a);
+    const B=state.students.find(s=>s.id===m.b);
+    if(!A||!B) continue;
+
+    const card=document.createElement("div");
+    card.className="card";
+
+    const title=document.createElement("div");
+    title.className="match-title";
+    title.textContent = `${A.name} vs ${B.name}`;
+    card.appendChild(title);
+
+    // Indicateurs contextuels
+    const diffPlayed = m._diffPlayed ?? 0;
+    const diffWins   = m._diffWins   ?? 0;
+    const waited     = m._waited ?? false;
+    if(waited || diffPlayed > 0 || diffWins > 0){
+      const info = document.createElement("div");
+      info.style.textAlign="center";
+      info.style.fontSize="11px";
+      info.style.color="hsl(var(--muted-foreground))";
+      info.style.marginBottom="4px";
+      const parts = [];
+      if(waited)         parts.push("⏳ joueur prioritaire (a attendu)");
+      if(diffWins > 0)   parts.push(`⚠️ écart ${diffWins} victoire${diffWins>1?"s":""}`);
+      if(diffPlayed > 0) parts.push(`⚠️ écart ${diffPlayed} match${diffPlayed>1?"s":""} joués`);
+      info.textContent = parts.join(" • ");
+      card.appendChild(info);
+    }
+
+    const ref=document.createElement("div");
+    ref.className="ref-line";
+    if(m.referees && m.referees.length){
+      const refName = nameOf(m.referees[0]);
+      const cnt = state.refCount[m.referees[0]] || 0;
+      ref.textContent = `Arbitre : ${refName} (${cnt} arbitrage${cnt>1?"s":""} total)`;
+    }else{
+      const freeSpan = document.createElement("span");
+      freeSpan.className = "ref-free";
+      freeSpan.textContent = "⚖️ Arbitrage libre";
+      ref.appendChild(freeSpan);
+    }
+    card.appendChild(ref);
+
+    if(state.showScores){
+      const row=document.createElement("div");
+      row.className="score-row";
+
+      const sA=document.createElement("input");
+      sA.className="score";
+      sA.inputMode="numeric";
+      sA.placeholder="0";
+
+      const dash=document.createElement("span");
+      dash.style.fontWeight="950";
+      dash.style.opacity=".75";
+      dash.textContent="-";
+
+      const sB=document.createElement("input");
+      sB.className="score";
+      sB.inputMode="numeric";
+      sB.placeholder="0";
+
+      row.appendChild(sA); row.appendChild(dash); row.appendChild(sB);
+      card.appendChild(row);
+
+      const btn=document.createElement("button");
+      btn.className="btn compact disabled";
+      btn.style.width="100%";
+      btn.textContent="✅ Valider";
+      card.appendChild(btn);
+
+      const hint=document.createElement("div");
+      hint.className="muted small center";
+      hint.style.marginTop="8px";
+      hint.textContent="Saisis 2 scores différents (0–99)";
+      card.appendChild(hint);
+
+      const update=()=>{
+        const a=parseScore(sA.value);
+        const b=parseScore(sB.value);
+        const ok = (a!=null && b!=null && a!==b);
+        if(ok){
+          btn.classList.remove("disabled");
+          btn.classList.add("primary");
+        }else{
+          btn.classList.add("disabled");
+          btn.classList.remove("primary");
+        }
+      };
+      sA.addEventListener("input", update);
+      sB.addEventListener("input", update);
+
+      btn.addEventListener("click", ()=>{
+        if(btn.classList.contains("disabled")) return;
+        const a=parseScore(sA.value);
+        const b=parseScore(sB.value);
+        if(a==null||b==null||a===b) return;
+        card.classList.add("match-success");
+        setTimeout(()=>finishMatch(m, a>b?A.id:B.id, a, b), 220);
+      });
+
+    }else{
+      const row=document.createElement("div");
+      row.className="row";
+      row.style.gap="10px";
+
+      const bA=document.createElement("button");
+      bA.className="btn primary";
+      bA.style.flex="1";
+      bA.style.borderRadius="18px";
+      bA.style.padding="12px 10px";
+      bA.textContent = `🏅 ${A.name}`;
+
+      const bB=document.createElement("button");
+      bB.className="btn";
+      bB.style.flex="1";
+      bB.style.borderRadius="18px";
+      bB.style.padding="12px 10px";
+      bB.textContent = `🏅 ${B.name}`;
+
+      bA.addEventListener("click", ()=>{
+        card.classList.add("match-success");
+        setTimeout(()=>finishMatch(m, A.id, null, null), 220);
+      });
+      bB.addEventListener("click", ()=>{
+        card.classList.add("match-success");
+        setTimeout(()=>finishMatch(m, B.id, null, null), 220);
+      });
+
+      row.appendChild(bA);
+      row.appendChild(bB);
+      card.appendChild(row);
+    }
+
+    grid.appendChild(card);
+  }
+
+  refreshGenerateButton();
+}
+
+/* =========================================================
+   RANKING – sorted by win rate (%), then wins, then name
+========================================================= */
+function renderRanking(){
+  const box=$("#rankingList");
+  box.textContent="";
+
+  const arr=[...state.students].sort((a,b)=>{
+    const rA = winRate(a), rB = winRate(b);
+    if(Math.abs(rA-rB) > 0.0001) return rB - rA;         // % desc
+    if(b.wins !== a.wins) return b.wins - a.wins;          // victoires desc
+    if(b.played !== a.played) return b.played - a.played;  // matchs joués desc
+    return a.name.localeCompare(b.name,"fr");
+  });
+
+  // Find max winRate for bar scale
+  const maxRate = Math.max(...arr.map(s=>winRate(s)), 0.001);
+
+  for(let i=0;i<arr.length;i++){
+    const s=arr[i];
+    const rate = winRate(s);
+    const pct = s.played ? Math.round(rate*100) : null;
+    const refCnt = state.refCount[s.id] || 0;
+
+    const row=document.createElement("div");
+    row.className="card";
+    row.style.marginBottom="10px";
+    row.style.opacity = s.active ? "1" : ".6";
+
+    // Top line
+    const top=document.createElement("div");
+    top.style.display="flex";
+    top.style.justifyContent="space-between";
+    top.style.alignItems="center";
+    top.style.gap="10px";
+
+    const left=document.createElement("div");
+    left.style.fontWeight="950";
+    left.textContent = `${i+1}. ${s.active ? s.name : (s.name + " (absent)")}`;
+
+    const right=document.createElement("div");
+    right.style.display="flex";
+    right.style.gap="8px";
+    right.style.flexWrap="wrap";
+
+    const b1=document.createElement("span");
+    b1.className="badge";
+    b1.textContent = `🏆 ${s.wins} victoire${s.wins!==1?"s":""}`;
+
+    const b2=document.createElement("span");
+    b2.className="badge";
+    b2.textContent = `🎮 ${s.played} joué${s.played!==1?"s":""}`;
+
+    const b3=document.createElement("span");
+    b3.className="badge";
+    b3.style.borderColor="rgba(124,92,255,.4)";
+    b3.textContent = pct !== null ? `📊 ${pct}%` : `📊 —`;
+
+    if(refCnt > 0){
+      const b4=document.createElement("span");
+      b4.className="badge";
+      b4.style.borderColor="rgba(52,211,153,.3)";
+      b4.textContent = `⚖️ ${refCnt}`;
+      right.appendChild(b4);
+    }
+
+    right.appendChild(b1);
+    right.appendChild(b2);
+    right.appendChild(b3);
+
+    top.appendChild(left);
+    top.appendChild(right);
+    row.appendChild(top);
+
+    // Win-rate bar
+    const barBg=document.createElement("div");
+    barBg.className="rank-bar-bg";
+    const barFill=document.createElement("div");
+    barFill.className="rank-bar-fill";
+    barFill.style.width = s.played ? ((rate/maxRate)*100).toFixed(1)+"%" : "0%";
+    barFill.style.background = pct===100 ? "rgba(52,211,153,.85)" :
+                               pct!==null && pct>=60 ? "hsl(var(--primary))" :
+                               pct!==null && pct>=40 ? "rgba(234,179,8,.8)" :
+                               "rgba(239,68,68,.75)";
+    barBg.appendChild(barFill);
+    row.appendChild(barBg);
+
+    // pct label
+    const pctLbl=document.createElement("div");
+    pctLbl.className="rank-pct";
+    pctLbl.textContent = pct !== null
+      ? `${pct}% de victoires (${s.wins}/${s.played})`
+      : "Pas encore joué";
+    row.appendChild(pctLbl);
+
+    box.appendChild(row);
+  }
+}
+
+function renderHistoryFilters(){
+  const pf=$("#historyPlayerFilter");
+  pf.textContent="";
+  const all=document.createElement("option");
+  all.value="ALL"; all.textContent="Tous";
+  pf.appendChild(all);
+
+  const sorted=state.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  for(const s of sorted){
+    const o=document.createElement("option");
+    o.value=s.id;
+    o.textContent=s.name;
+    pf.appendChild(o);
+  }
+  pf.value = state.students.some(s=>s.id===state.historyPlayerFilter) ? state.historyPlayerFilter : "ALL";
+
+  const tf=$("#historyTourFilter");
+  tf.textContent="";
+  const allT=document.createElement("option");
+  allT.value="ALL"; allT.textContent="Tous";
+  tf.appendChild(allT);
+
+  const tours=[...new Set(state.matchLog.map(m=>m.tour))].filter(Boolean).sort((a,b)=>a-b);
+  for(const t of tours){
+    const o=document.createElement("option");
+    o.value=String(t);
+    o.textContent=`Tour ${t}`;
+    tf.appendChild(o);
+  }
+  if(tf.querySelector(`option[value="${state.historyTourFilter}"]`)){
+    tf.value=String(state.historyTourFilter);
+  }else{
+    tf.value="ALL";
+    state.historyTourFilter="ALL";
+  }
+}
+
+function renderHistory(){
+  renderHistoryFilters();
+  const box=$("#historyList");
+  box.textContent="";
+
+  let list=state.matchLog.slice();
+  const pf=state.historyPlayerFilter;
+  const tf=state.historyTourFilter;
+
+  if(pf!=="ALL") list=list.filter(m=>m.aId===pf || m.bId===pf);
+  if(tf!=="ALL") list=list.filter(m=>String(m.tour)===String(tf));
+
+  list.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+
+  $("#noHistory").classList.toggle("hidden", list.length>0);
+
+  for(const m of list){
+    const A=nameOf(m.aId);
+    const B=nameOf(m.bId);
+    const W=nameOf(m.winnerId);
+    const R=m.refId ? nameOf(m.refId) : null;
+
+    const card=document.createElement("div");
+    card.className="card";
+    card.style.marginBottom="12px";
+
+    const top=document.createElement("div");
+    top.className="row-between";
+
+    const left=document.createElement("div");
+    left.style.fontWeight="950";
+    let label = `Tour ${m.tour} • ${A} vs ${B}`;
+    if(m.scoreA!=null && m.scoreB!=null) label += ` — ${m.scoreA}-${m.scoreB}`;
+    left.textContent = label;
+
+    const trash=document.createElement("button");
+    trash.className="btn icon danger";
+    trash.title="Annuler et remettre le match";
+    trash.textContent="🗑️";
+    trash.addEventListener("click", ()=>openMatchModal(m.id));
+
+    top.appendChild(left);
+    top.appendChild(trash);
+
+    const info=document.createElement("div");
+    info.className="muted";
+    info.style.marginTop="8px";
+    info.style.fontSize="13px";
+    info.textContent = `Vainqueur : ${W}` + (R ? ` • Arbitre : ${R}` : "");
+
+    card.appendChild(top);
+    card.appendChild(info);
+    box.appendChild(card);
+  }
+}
+
+function renderAll(){
+  $("#pageSetup").classList.toggle("hidden", state.view!=="setup");
+  $("#pageSession").classList.toggle("hidden", state.view!=="session");
+
+  refreshScoresToggle();
+  renderSetup();
+  renderMatches();
+  renderRanking();
+  renderHistory();
+
+  if(state.view==="session"){
+    enableBackLongPress();
+  }
+}
+
+/* History filters */
+$("#historyPlayerFilter").onchange=(e)=>{ state.historyPlayerFilter=e.target.value; saveCurrentClass(); renderHistory(); };
+$("#historyTourFilter").onchange=(e)=>{ state.historyTourFilter=e.target.value; saveCurrentClass(); renderHistory(); };
+$("#btnHistoryClear").onclick=()=>{ state.historyPlayerFilter="ALL"; state.historyTourFilter="ALL"; saveCurrentClass(); renderHistory(); toast("Filtres remis"); };
+
+/* Export */
+$("#btnExport").onclick=()=>{
+  let csv="Tour;A;B;Vainqueur;Arbitre;ScoreA;ScoreB\n";
+  for(const m of state.matchLog){
+    const A=nameOf(m.aId), B=nameOf(m.bId), W=nameOf(m.winnerId);
+    const R=m.refId ? nameOf(m.refId) : "";
+    csv += [safeCsvField(m.tour), safeCsvField(A), safeCsvField(B), safeCsvField(W),
+            safeCsvField(R), safeCsvField(m.scoreA ?? ""), safeCsvField(m.scoreB ?? "")].join(";") + "\n";
+  }
+  csv += "\nEleve;Statut;Victoires;MatchsJoues;PctVictoire;NbArbitrages\n";
+  for(const s of state.students){
+    const pct = s.played ? Math.round(winRate(s)*100) : 0;
+    const refCnt = state.refCount[s.id] || 0;
+    csv += [safeCsvField(s.name), safeCsvField(s.active ? "present" : "absent"),
+            safeCsvField(s.wins), safeCsvField(s.played),
+            safeCsvField(pct+"%"), safeCsvField(refCnt)].join(";") + "\n";
+  }
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  const _blobUrl=URL.createObjectURL(blob);
+  a.href=_blobUrl;
+  a.download="matchmaker_eps.csv";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(_blobUrl), 1000);
+};
+
+/* Boot */
+(function boot(){
+  document.querySelectorAll(".tab").forEach(el=>{
+    el.addEventListener("click", ()=> setTab(el.getAttribute("data-tab")));
+  });
+  if(Object.keys(classesStore).length === 0) createClass("Classe1");
+  setTab("matches");
+  renderAll();
+
+  // Bannière RGPD — une seule fois par navigateur
+  if(!localStorage.getItem("matchmaker_eps_rgpd_ok")){
+    const banner = $("#rgpdBanner");
+    banner.style.display = "flex";
+    $("#rgpdOk").onclick = () => {
+      localStorage.setItem("matchmaker_eps_rgpd_ok","1");
+      banner.style.display = "none";
+    };
+  }
+
+  // Modal modifier/supprimer match
+  $("#matchModal").addEventListener("click", (e)=>{ if(e.target.id==="matchModal") closeMatchModal(); });
+  $("#modalBtnCancel").onclick  = closeMatchModal;
+  $("#modalBtnSave").onclick    = doEditMatch;
+  $("#modalBtnDelete").onclick  = doDeleteMatch;
+  $("#modalScoreA").addEventListener("input", updateModalSaveBtn);
+  $("#modalScoreB").addEventListener("input", updateModalSaveBtn);
+  $("#modalBtnWinA").onclick = ()=>{
+    const entry = state.matchLog.find(m=>m.id===_modalMatchId);
+    if(entry) doWinNoScore(entry.aId);
+  };
+  $("#modalBtnWinB").onclick = ()=>{
+    const entry = state.matchLog.find(m=>m.id===_modalMatchId);
+    if(entry) doWinNoScore(entry.bId);
+  };
+})();
+</script>
+
+</body>
+</html>
